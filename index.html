@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小糞 GAME｜十款手機小遊戲</title><meta name="description" content="十倍火力、伐木大亨、孤塔生存等十款小遊戲。左右滑動選遊戲，打開就能玩。">
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#101025;color:#faf9ff;font: bold 16px system-ui,"Microsoft JhengHei",sans-serif;background-image:radial-gradient(ellipse at 50% 40%,#30245288,transparent 72%);min-height:100svh}
+main{width:min(94%,900px);margin:auto;padding:clamp(14px,3vh,38px) 0 16px}
+header,.row,section,article{display:flex;align-items:center;gap:12px}header{margin-bottom:clamp(18px,3vh,34px)}
+h1,h2{margin:0;margin-right:auto;font-weight:1000}h1{font-size:27px;letter-spacing:1px;text-shadow:0 3px #57468c}b{color:#60ffce;font:1000 26px monospace;letter-spacing:-1px}button{font:inherit;color:inherit;background:#292843;border:2px solid #48466b;border-radius:13px;box-shadow:0 4px #08081b,inset 0 -4px #1c1b35;cursor:pointer;display:grid;place-items:center;min-height:46px;min-width:48px;padding:0 10px 3px}
+button:hover{filter:brightness(1.12)}button:active,.down{transform:translateY(3px);box-shadow:inset 0 3px #13112740}
+canvas{image-rendering:pixelated;display:block}
+article{margin:0 0 14px;gap:10px}h2{font-size:22px}#tag{font:900 15px monospace;background:#64f5ce;color:#10122b;padding:4px 8px;border-radius:6px}#best{color:#feda65;font-size:15px;display:flex;align-items:center;gap:7px}
+#screen{width:100%;height:clamp(290px,51svh,500px);background:#66c4ff;border-radius:14px;touch-action:none}
+.frame{border:3px solid #8173bb;border-radius:20px;background:#282144;padding:4px;box-shadow:0 6px #08081a,0 0 40px #6c4dc71f;overflow:hidden}
+section{margin:18px 0 28px}#go{touch-action:none;flex:1;background:#ffce40;color:#302044;border-color:#ffe780;box-shadow:inset 0 -6px #ea9026,0 5px #09071b;font-size:20px;letter-spacing:1px;display:flex;justify-content:center;gap:10px}#go.down{box-shadow:inset 0 4px #de9024}section button{height:60px;min-width:64px}
+nav{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 9px;scroll-snap-type:x proximity}nav button{flex:1 0 76px;height:102px;gap:5px;padding:8px 2px 12px;font-size:15px;color:#dbd9f5;scroll-snap-align:center}
+.active{background:#1b4147;color:#6dffda;border-color:#59f5c8;box-shadow:inset 0 -4px #176361,0 4px #08081b}
+dialog{background:#24213e;color:white;border:2px solid #8173bb;border-radius:18px;width:min(92%,400px)}dialog::backdrop{background:#090821bc}dialog p{display:flex;align-items:center;gap:10px}strong{margin-left:auto;color:#ffd45c}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}svg{width:24px;height:24px}
+@media(max-width:600px){main{width:94%}h1,b{font-size:21px}header{gap:7px}header button{min-width:41px;min-height:42px;padding:6px}nav{gap:8px}nav button{flex-basis:22%;font-size:14px;height:94px}#screen{height:clamp(268px,calc(100svh - 369px),540px)}section{margin:16px 0 21px;gap:9px}h2{font-size:19px}#best{font-size:14px}}
+</style>
+<canvas id="stars"></canvas><main><header><span id="logo"></span><h1>小糞 <b>GAME</b></h1><button id="sound" aria-label="音效"></button><button id="cup" aria-label="最佳紀錄"></button></header>
+<article><span id="tag"></span><h2 id="title"></h2><span id="best"></span></article>
+<div class="frame"><canvas id="screen"></canvas></div>
+<section><button id="reset" aria-label="重玩本關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 4v7h7M4 11a8 8 0 1 1 2 7"/></svg></button><button id="go"></button></section><nav></nav>
+<dialog><div class="row"><h2>最佳紀錄</h2><button onclick="this.closest('dialog').close()">✕</button></div><div id="scores"></div></dialog></main><script src="idle.js"></script><script src="runner.js"></script><script src="game.js"></script></html>
+
