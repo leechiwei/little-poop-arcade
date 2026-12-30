@@ -369,13 +369,13 @@ const BattleView=(()=>{
 
 
  function top(a,v){
-  let h=v.top,y=h*.493,size=Math.min(W/21.8,14.8)
+  let h=v.top,y=h*.493,size=Math.min((W-36)/21.8,14.8)
   rect(0,0,W,h,'#12182e')
-  sprite(c,8,15,y+7,2)
-  A.text(A.fmt(a.money),26,y,size,'#ffdc63','left')
-  A.text('♥ '+a.hp+(a.route?'':'/'+a.maxHp),.363*W,y,size,'#ff969b')
+  sprite(c,8,47,y+7,2)
+  A.text(A.fmt(a.money),57,y,size,'#ffdc63','left')
+  A.text('♥ '+a.hp+(a.route?'':'/'+a.maxHp),37+.355*(W-37),y,size,'#ff969b')
   let msg=a.route?'第 '+Math.max(1,a.wave)+'/3 波':a.kills+' / '+a.total
-  A.text(msg,W*.666,y,size,'#eeeaff')
+  A.text(msg,37+(W-37)*.637,y,size,'#eeeaff')
   rounded(W-49,4,45,h-8,a.speed===2?'#116b61':'#383952',7)
   A.text('×'+a.speed,W-26,y,14,'#e0f3ff')
   zone(W-57,0,57,h,()=>{a.speed=a.speed===1?2:1;tone(516,.07)})
@@ -449,7 +449,7 @@ const BattleView=(()=>{
   if(a.until>t)A.pill(a.note,W/2,v.top+(a.big?44:22),13,'#fff69b')
   else if(!a.run&&!a.pause&&!a.end){
    let hint=a.route?(a.wave?'本波守住了！點塔升級再開戰':a.towers.some(Boolean)?'點塔升級，準備好就開始':'選下方貓咪，點 ＋ 蓋塔'):'自動開砲，點戰場釋放震波'
-   A.pill(hint,W/2,v.bottom-23,Math.min(14,W/19),'#ffefb2')
+   A.pill(hint,W/2,v.bottom-72,Math.min(14,W/19),'#ffefb2')
   }else if(a.run&&a.clock<4.47&&W>278)A.pill(a.route?'點敵群放巨貓掌':'擊殺賺金，點下方升級',(W-93)/2,v.bottom-24,Math.min(12.5,W/22),'#fff')
   if(!a.route&&!a.big&&a.evo.length<2){
    const prior=a.evo.length?14:0,ratio=Math.min(1,Math.max(0,(a.kills-prior)/(a.nextPick-prior)))

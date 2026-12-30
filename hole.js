@@ -225,9 +225,9 @@
   if(!a.done)heading(a)
   const h=a.hud,step=h*.5,row=step*.56
   rect(0,0,W,h,'#111934')
-  sprite(c,8,16,row+7,2)
-  A.text(A.fmt(a.money),27,row,15,'#ffe462','left')
-  A.text(cities[(a.n-1)%3]+' '+a.n,W*.51,row,14,'#fefffe')
+  sprite(c,8,47,row+7,2)
+  A.text(A.fmt(a.money),57,row,Math.min(14,W/22),'#ffe462','left')
+  A.text(cities[(a.n-1)%3]+' '+a.n,W*.541,row,Math.min(W/22,14),'#fefffe')
   rounded(W-74,3,70,step-1,a.auto?'#139d7f':'#434564',8)
   A.text(a.auto?'自動中':'自動吞',W-39,row+1,13)
   zone(W-84,0,84,step+8,()=>{
@@ -235,11 +235,11 @@
    a.auto=!a.auto;a.dest=null;a.target=null;a.stick=null;a.help=0
    A.message(a,a.auto?'自動找食物 · 滑動接手':'手動操控',1.05);save(a);tone(560)
   })
-  let y=step*1.53,pr=a.size===9?1:Math.min(1,a.mass/bar[a.size]),x=68,w=W-163
+  let y=step*1.53,pr=a.size===9?1:Math.min(1,a.mass/bar[a.size]),x=72,w=W-169
   A.text('Lv.'+(a.size+1)+' '+(a.size===9?'王冠':tiers[a.size]),6,y,11.7,colors[a.size],'left')
   rounded(x,y-5,w,10,'#434768',5)
   if(pr>.01)rounded(x,y-5,Math.max(3,w*pr),10,colors[a.size],5)
-  A.text(a.size===9?'吞下王冠大樓':'下一級 '+tiers[a.size+1],W-6,y,12,'#edf1ff','right')
+  A.text(a.done?'本城完成':a.size===9?'吞下王冠大樓':'下一級 '+tiers[a.size+1],W-6,y,12,'#edf1ff','right')
   if(!a.done&&a.chain>0&&a.combo>=2){
    A.pill(a.combo+' 連吞'+(a.combo>=12?' ×2':''),57,h+18,13,a.combo>=12?'#ffdd4e':'#fff','#201849df',9)
   }
@@ -255,7 +255,8 @@
    rounded(W*.09,yy,W*.82,111,'#181b40f7',18)
    A.text('吞城成功！',W/2,yy+26,24,'#fff184')
    A.text('吞掉 '+a.eaten+' 件  ·  獎金 +'+A.fmt(300*a.n),W/2,yy+60,15)
-   A.text('帶著金幣和升級前往下一城',W/2,yy+87,13,'#b9defa')
+   A.text('點畫面繼承升級，前往下一城',W/2,yy+87,13,'#b9defa')
+   zone(0,0,W,H,()=>activate(a))
    return
   }
   A.upgradeBar(a,['磁力','移速','收益'].map((txt,i)=>({

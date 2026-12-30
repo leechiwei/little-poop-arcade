@@ -58,14 +58,14 @@ function growthTouch(x,y,moving=false){
  if(!moving){s.hit=1;tone(350,.045)}
 }
 function growthShop(){
- let y=shopTop(),w=W/3,h=H-y
+ let y=shopTop(),w=W/4,h=H-y
  rect(0,y,W,h,'#111328')
  upgrades[id-10].forEach((name,i)=>{
  let lv=s.lv[i],cost=Math.ceil([12,19,32][i]*1.56**lv)
  let cap=lv>=(id===12?[10,12,9]:id===11?[22,50,10]:[4,50,9])[i],ok=s.money>=cost&&!cap
  rounded(i*w+2,y+3,w-4,h-6,ok?'#12604d':'#353454')
  label(name+' '+(id===10&&i===0?1+Math.min(4,lv):lv+(id===10&&i===2||id===12&&i===2?0:1)),w*(i+.5),y+h*.31,Math.min(14,W/21),ok?'#8fffd6':'#fff',false)
- label(cap?'滿級':cost+' 金',w*(i+.5),y+h*.69,14,'#ffdc66',false)
+ label(cap?'滿級':Arcade.fmt(cost)+' 金',w*(i+.5),y+h*.69,14,'#ffdc66',false)
  zone(i*w,y,w,h,()=>{
  if(cap||!ok){notice(cap?'已滿級':'還差 '+(cost-s.money)+' 金');return}
  s.money-=cost;s.lv[i]++;tone(716);s.pulse=.35;saveGrowth();notice(name+' 升級！')

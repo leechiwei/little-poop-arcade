@@ -247,7 +247,7 @@ function shoot(dt){
  else rect(x+f.vx*175*f.age,y-20*k-135*f.vy*f.age+480*f.age*f.age,5,5,f.col)
  }
  if(s.hit>0)rect(0,0,W,H,'#ff35412f')
- for(let i=0;i<3;i++){let x=W*(i+.5)/3;pad(x-W*.152,7,W*.304,26,10,'#102947dc');txt(['第 '+(s.step+1)+'/3 波',s.army+' 人',weapons[s.gun]][i],x,20,Math.min(15,W*.049),['#fff','#76ffdc','#ffdd55'][i])}
+ for(let i=0;i<3;i++){let x=38+(W-38)*(i+.5)/3;pad(x-(W-38)*.152,7,(W-38)*.304,26,10,'#102947dc');txt(['第 '+(s.step+1)+'/3 波',s.army+' 人',weapons[s.gun]][i],x,20,Math.min(15,(W-38)*.049),['#fff','#76ffdc','#ffdd55'][i])}
  pad(6,37,79,22,10,'#112041de');txt('火力 ×'+s.boost,45,48,13,'#ffef62')
  if(!s.run&&!s.pause&&!s.end){pad(W/2-101,H-36,202,29,14,'#112041df');txt('左右滑動，射橘門升倍率',W/2,H-22,15)}
 }

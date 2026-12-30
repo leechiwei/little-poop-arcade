@@ -5,7 +5,7 @@ function readIdle(i){
 }
 function saveIdle(won=false){
  let v={money:s.money,lv:s.lv.slice(),stage:s.n+(won?1:0)}
- if(id===8)Object.assign(v,millSnapshot(),{burstCd:s.burstCd||0,rush:s.rush||0,logs:s.logs,sold:s.sold,value:s.value,lands:s.lands,area:s.area})
+ if(id===8)Object.assign(v,millSnapshot(),Frontier.snapshot(s),{burstCd:s.burstCd||0,rush:s.rush||0,logs:s.logs,sold:s.sold,value:s.value,lands:s.lands,area:s.area})
  idleCache[id]=v
  try{localStorage.setItem('tinyIdle'+id,JSON.stringify(v))}catch{}
 }
@@ -26,8 +26,8 @@ function disk(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);
 function line(x,y,u,v,w,col){c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
 function shopTop(){return H-Math.min(64,H*.19)}
 function topBar(words){
- rect(0,0,W,30,'#14182e')
- words.forEach((v,i)=>label(v,W*(i+.5)/3,15,Math.min(15,W/22),['#ffdc6e','white','#92ffce'][i],false))
+ rect(0,0,W,33,'#14182e')
+ words.forEach((v,i)=>label(v,38+(W-38)*(i+.5)/3,16,Math.min(14,(W-38)/21),['#ffdc6e','white','#92ffce'][i],false))
 }
 function tip(str){
  let msg=s.until>t?s.note:str

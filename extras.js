@@ -88,7 +88,7 @@ const Arcade = {
     if(g){g.stop?.(s);g.save?.(s)}
   },
   upgradeBar(a,items,y,h){
-    const w=W/items.length
+    const w=W/(items.length+1)
     rect(0,y,W,h,'#101529')
     items.forEach((b,i)=>{
       const x=i*w+3,wide=w-6,ok=!b.full&&a.money>=b.cost

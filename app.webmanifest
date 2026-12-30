@@ -1,0 +1,12 @@
+{
+ "name":"小糞 GAME",
+ "short_name":"小糞 GAME",
+ "lang":"zh-Hant",
+ "start_url":"./",
+ "scope":"./",
+ "display":"fullscreen",
+ "display_override":["fullscreen","standalone"],
+ "theme_color":"#11182f",
+ "background_color":"#11182f",
+ "icons":[{"src":"arcade.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

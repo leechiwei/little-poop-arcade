@@ -37,26 +37,10 @@ for(let i=0;i<3;i++)for(let x=0;x<W;x+=3){let y=H*(.55+i*.126)+Math.sin(x*.026+i
 for(let i=0;i<2;i++)for(let x=0;x<W;x+=8){let y=H*(.88+i*.09)-rand()*26;for(let j=0;j<10;j++)R(x-j*2,y+j*4,j*4+4,H,i?'#20395e':'#255275')}
 bg=a}
 function resize(){let r=cv.getBoundingClientRect();H=cv.height=Math.round(r.height/1.14);W=cv.width=Math.round(r.width/1.14);if(id>=6){cv.width=W*2;cv.height=H*2;c.scale(2,2);cv.style.imageRendering="auto"}else cv.style.imageRendering="pixelated";base=Math.round(H*.68);landscape()
-let a=$('#stars');a.width=innerWidth;a.height=innerHeight;let g=a.getContext('2d');for(let i=0;i<a.width*a.height/5700;i++){let x=Math.random()*a.width,y=Math.random()*a.height;rect(x,y,2,2,'#7978ac99',g);if(i%9==0){rect(x-3,y,8,2,'#544e86',g);rect(x,y-3,2,8,'#544e86',g)}}}
+if(s)PlayScreen.arrange()}
 resize();window.addEventListener('resize',resize)
 if(window.ResizeObserver)new ResizeObserver(()=>{let r=cv.getBoundingClientRect();if(Math.round(r.height/1.14)!==H||Math.round(r.width/1.14)!==W)resize()}).observe(cv)
-let focused=false
-function focusPlay(next){
- focused=next;document.body.classList.toggle('focused',next)
- let title=next?'還原畫面':'放大遊戲'
- $('#fit').setAttribute('aria-label',title);$('#fit').title=title
- resize()
-}
-$('#fit').onclick=()=>{
- focusPlay(!focused)
- const root=document.documentElement
- try{
-  if(focused&&navigator.maxTouchPoints>0&&!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:'hide'})?.catch(()=>{})
-  else if(!focused&&document.fullscreenElement)document.exitFullscreen()?.catch(()=>{})
- }catch{}
-}
-document.addEventListener('fullscreenchange',()=>{if(focused&&!document.fullscreenElement)focusPlay(false)})
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused&&!document.querySelector('dialog[open]'))focusPlay(false)})
+PlayScreen.install()
 function cliff(x,y,w){
 rect(x,y,w,H,'#302043');for(let i=0;i<w-5;i+=12)for(let j=16;j<H-y;j+=12)rect(x+i+3,y+j,Math.min(w-i-5,12),12,['#844238','#a35139','#663646','#93473e'][Math.abs(Math.floor(Math.sin(i*88+j)*35))%4])
 for(let i=3;i<w-7;i+=9){rect(x+i,y+9,9,10+i%7,'#4d302c');rect(x+i,y+5,9,8+i%7,'#318740');rect(x+i,y+3,9,6+i%5,'#82da36');if(i%5===0)rect(x+i,y-5,3,6,'#75d539')}
@@ -81,9 +65,11 @@ else if(id>=8)initIdle(z)
 if(id===7||id===9)Siege.init(z)
 return z}
 function update(){
+PlayScreen.arrange()
 $('#tag').textContent='LV.'+String(s.n).padStart(2,'0');$('#title').textContent=names[id];$('#best').replaceChildren();icon($('#best'),7,23);$('#best').append('最高 '+records[id]+' 關')
-if(games.has(id)){Arcade.refresh(s);go.classList.remove('down');return}
+if(games.has(id)){Arcade.refresh(s);go.classList.remove('down');PlayScreen.arrange();return}
 go.textContent=s.pick&&!s.pause?'選擇上方一項進化':id>=10?growthLabel():s.end?(s.end>0?'下一關':'再試一次'):id===8?'升級與開拓':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
+PlayScreen.arrange()
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id>=9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
 function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9)CityView.exit();if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===7||i===8||i===9)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
@@ -126,6 +112,7 @@ function linkedGame(){
  select(i);nav.querySelector('[data-game="'+i+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 $('#grid').onclick=()=>{
+ PlayScreen.refresh()
  if(s.run&&!s.end&&!games.has(id))start()
  let box=$('#titles');box.replaceChildren()
  for(let a of nav.children){let i=+a.dataset.game,b=document.createElement('button');icon(b,badge(i),36);b.append(names[i]);b.classList.toggle('active',id===i);b.onclick=()=>{$('#library').close();a.click()};box.append(b)}
@@ -207,7 +194,7 @@ function stack(dt){let h=H*.061,y=H*.92
 if(!s.end){s.x+=dt*s.dir*(.42+s.blocks.length*.055+s.n*.035);if(s.x<0||s.x+s.w>1){s.dir*=-1;s.x=Math.max(0,Math.min(1-s.w,s.x))}}
 function block(x,w,i){box(x*W,y-h*i,Math.max(7,w*W),h+1,['#fc6f71','#ffc63d','#56e8b3','#9370ff'][i%4])}
 s.blocks.forEach(([x,w],i)=>block(x,w,i));block(s.x,s.w,s.blocks.length);label((s.blocks.length-1)+' / '+Math.min(10,4+s.n),W/2,H*.11,22)}
-function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])backgroundMill(dt);t=now/1000;zones=[];if(games.has(id)){Arcade.frame(dt);requestAnimationFrame(frame);return}c.drawImage(bg,0,0);if(id)rect(0,0,W,H,'#17194336');[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
+function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])backgroundMill(dt);if(Arcade.pauseOpen())dt=0;t=now/1000;zones=[];if(games.has(id)){Arcade.frame(dt);requestAnimationFrame(frame);return}c.drawImage(bg,0,0);if(id)rect(0,0,W,H,'#17194336');[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
 if(s.end||s.hint>t){let w=Math.min(284,W*.9);box((W-w)/2,H/2-39,w,78,'#25223fee','#afa0ff');label(s.end?s.msg:actions[id],W/2,H/2-10,18,s.end<0?'#ff90a4':'#ffdf65');label(s.end?'點畫面'+(s.end>0?'進下一關':'再試一次'):'直接點遊戲畫面',W/2,H/2+16,14)}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)

@@ -4,90 +4,16 @@ const Woodland=(()=>{
  const gold=['#ffb52e','#fff5a5','#ffdb48','#ff974a']
  const chips=['#ffe5a2','#ffa547','#fff4c3','#b86e38','#ffc473']
  function landscape3d(){
-  if(V.models.has('grove'))return
-  V.build('grove',({block,disk,tube,flat,face})=>{
-   const rnd=A.random(743)
-   for(let k=0;k<3;k++){
-    const mid=k*12,biome=islands[k],patch=['#82d651','#e8b760','#6cceac'][k],highlight=['#b5eb63','#f6db73','#8be3ba'][k]
-    for(let step=0;step<5;step++){
-     let y=[-.48,-.31,-.19,-.085,.006][step],w=[5.76,5.61,5.48,5.3,5.14][step],color=['#23d4d4','#9aefdf','#fff2ca',biome.shade,biome.grass][step]
-     let pts=[]
-     for(let [u,v,start] of [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]]){
-      for(let j=0;j<=5;j++){
-       let a=(start+j/5)*pi/2
-       pts.push([mid+u*(w-1)+Math.cos(a),y,v*(w-.62)+Math.sin(a)])
-      }
-     }
-     face(color,1,...pts)
-    }
-    for(let i=0;i<205;i++){
-     let x=rnd()*9.79-4.9,z=rnd()*10.55-5.25
-     if(Math.abs(x)>4&&Math.abs(z)>4.75)continue
-     if(i%11===0)disk(mid+x,.009,z,rnd()*.5+.29,patch,8)
-     else{
-      let color=i%3?patch:highlight
-      flat(mid+x,.012,z,rnd()*.22+.057,.054,color)
-      if(i%5===0)flat(mid+x+.07,.013,z+.08,.074,.037,color)
-     }
-    }
-    for(let i=0;i<54;i++){
-     let x=rnd()*9.5-4.75,z=rnd()*9.95-4.97
-     if(Math.abs(z)<.94||Math.abs(x)<1.5&&z<.7)continue
-     let r=.051+rnd()*.05
-     if(i%5){
-      for(let q=0;q<3;q++){
-       let v=(q-1)*r
-       face(q===2?highlight:biome.shade,1,[mid+x+v-r*.6,.015,z],[mid+x+v+.048,.015,z],[mid+x+1.71*v,.16+r*rnd(),z-.035])
-      }
-     }else{
-      disk(mid+x,.02,z,.107,'#fff8d3',6)
-      disk(mid+x,.023,z,.046,'#ff9548',6)
-     }
-    }
-    // Walking paths and painted loading pads.
-    let road=['#eac579','#f3d995','#ede1c5'][k]
-    if(k>0)flat(mid-2.58,.015,0,5.17,1.17,road)
-    if(k<2)flat(mid+2.58,.015,0,5.17,1.17,road)
-    flat(mid,.016,-1.25,1.74,2.5,road)
-    disk(mid,.017,0,.89,road,14)
-    for(let i=0;i<26;i++){
-     let x=k===0?rnd()*5:k===2?-rnd()*5:rnd()*9.99-5
-     flat(mid+x,.019,rnd()*.94-.5,rnd()*.12+.066,.069,'#daad6c')
-    }
-    flat(mid,.026,-1.44,2.41,1.51,'#ffe47b')
-    flat(mid,.029,-1.44,2.27,1.37,'#31904b')
-    flat(mid,.031,-1.44,2.19,1.22,'#58c661')
-    for(let j=-1;j<=1;j++){
-     let x=mid+j*.62
-     flat(x,.033,-1.27,.17,.49,'#fff5ce')
-     face('#fff5ce',1,[x-.254,.034,-1.47],[x+.254,.034,-1.47],[x,.034,-1.76])
-    }
-    for(let i=0;i<8;i++){
-     let x=mid+(i%2?1:-1)*(3.26+rnd()*1.02),z=(i<4?1:-1)*(5.05+rnd()*.2)
-     disk(x,.02,z,rnd()*.12+.14,i%2?biome.shade:patch,7)
-    }
-    if(k<2)for(let i=0;i<10;i++){
-     let x=mid+4.86+.254*i
-     flat(x,.029,0,.248,1.99,'#884427');flat(x,.034,0,.214,1.91,i%2?'#e69d55':'#ffc06a')
-     flat(x-.078,.037,0,.033,1.9,'#ffd685')
-     flat(x,.038,-.72,.05,.048,'#8e5433');flat(x,.038,.72,.05,.048,'#8e5433')
-    }
-   }
-   for(let i=0;i<540;i++){
-    let x=rnd()*57-16,z=rnd()*32-16
-    if(Math.abs(z)<5.66&&x>-5.62&&x<29.62)continue
-    flat(x,-.56,z,rnd()*.97+.11,.043+rnd()*.048,i%4?'#51e3e0':'#aaefe6')
-   }
-  })
+  if(V.models.has('pineBase'))return
   V.build('pineBase',({tube,disk})=>{
    tube(0,0,0,.24,.23,'#955129',8,.183,'#ffd08b')
    disk(0,.237,0,.132,'#cb7841',8);disk(0,.239,0,.098,'#f8be7d',8)
   })
-  for(let k=0;k<3;k++)for(let variant=0;variant<3;variant++)V.build('stand'+k+variant,({tube,ball,disk,block})=>{
+  for(let k=0;k<islands.length;k++)for(let variant=0;variant<3;variant++)V.build('stand'+k+variant,({tube,ball,disk,block})=>{
    let leaf=islands[k].leaf
    tube(0,0,0,.2,1.24,'#9b582f',8,.112)
    for(let i=0;i<5;i++)tube(.16*Math.cos(i*1.26),0,.156*Math.sin(i*1.26),.094,.31,'#a76940',6,.02)
-   if(!k){
+   if(islands[k].type===0){
     for(let i=0;i<3;i++){
      let r=.75-i*.121,h=.725+i*.413
      tube(0,h,0,r*.88,.104,leaf[i],9,r)
@@ -95,7 +21,7 @@ const Woodland=(()=>{
     }
     tube(0,2.11,0,.221,.373,leaf[4],9,.006)
     if(variant===2)for(let i=0;i<4;i++)ball(.52*Math.cos(i*1.55),1.24,.52*Math.sin(i*1.55),.09,.11,.09,'#ffd731',6,3)
-   }else if(k===1){
+   }else if(islands[k].type===1){
     ball(0,1.16,0,.69,.61,.66,leaf[1],8,4)
     for(let [x,y,z,r,i] of [[-.37,1.45,-.14,.47,2],[.34,1.41,.04,.46,2],[-.14,1.68,.28,.46,3],[.1,1.95,-.14,.53,4]])ball(x,y,z,r,r*.96,r,leaf[i],8,4)
     for(let i=0;i<4;i++)ball(.54*Math.cos(i*1.55),1.28,.54*Math.sin(i*1.55),.085,.087,.085,'#ffce38',5,3)
@@ -280,7 +206,7 @@ const Woodland=(()=>{
  }
  function hit(tree,who,num,whirl=false){
   if(s.offscreen)return
-  const hero=who===s,home=s.area*12
+  const hero=who===s,home=0
   const x=hero?s.px:home+who.x,z=hero?s.py:who.y
   const phi=Math.atan2(tree.y-z,tree.x-x)
   who.heading=phi-pi/2
@@ -303,7 +229,7 @@ const Woodland=(()=>{
  }
  function paid(w,value,boards){
   if(s.offscreen)return
-  let x=w===s?s.px:w.x+s.area*12,z=w===s?s.py:w.y
+  let x=w===s?s.px:w.x+0,z=w===s?s.py:w.y
   F.spray(s,x,z,1.06,w===s?19:7,gold,.83)
   F.sound('coin',w===s?1:.39)
   if(w===s){
@@ -313,38 +239,33 @@ const Woodland=(()=>{
  }
  function whirlwind(){
   if(s.burstCd>.05){notice('旋風斬還要 '+Math.ceil(s.burstCd)+' 秒');return}
-  const candidates=s.trees.filter(u=>u.k===s.area&&u.hp&&Math.hypot(u.x-s.px,u.y-s.py)<3.06)
+  const candidates=s.trees.filter(u=>u.k===s.area&&u.hp&&Math.hypot(u.x-s.px,u.y-s.py)<3.06+Math.min(2.47,s.research[0]*.22))
   if(!candidates.length){notice('再靠近一點，附近沒有樹');return}
-  s.spin=1.14;s.burstCd=13;s.strikes=0;s.freeze=0;s.spinExtra=0
+  s.spin=1.14;s.burstCd=13;s.strikes=0;s.freeze=0;s.spinExtra=0;s.extraValue=0
   F.sound('whirl');F.shake(s,3.4)
   F.ring(s,s.px,s.py,.18,3.21,'#fff5bc',.55,5)
   saveIdle()
  }
  function chopCircle(){
-  let radius=[3.1,3.1,3.24,3.42][s.strikes++]
+  let radius=[3.1,3.1,3.24,3.42][s.strikes++]+Math.min(2.47,s.research[0]*.22)
   if(!radius)return
   let cut=0
   for(let tree of s.trees){
    if(!tree.hp||tree.k!==s.area||Math.hypot(tree.x-s.px,tree.y-s.py)>=radius)continue
-   let num=Math.min(tree.hp,2+s.lv[0])
-   tree.hp-=num;cut+=num
-   let load=s.boards?0:Math.min(num,woodCap()-s.logs)
-   if(load)collectWood(tree,load)
-   s.spinExtra+=num-load
-   hit(tree,s,num,true)
+   let num=Math.min(tree.hp,2+s.lv[0]+s.research[0])
+   cut+=num;fell(tree,num,s,true)
   }
   if(cut)F.ring(s,s.px,s.py,.46,radius,'#d9ffff',.297,4)
   if(s.spinExtra){
    // A skill also dispatches overflow so a nearly full bag cannot waste a cast.
-   let count=s.spinExtra,price=logPrice()*(s.rush>0?2:1)
+   let count=s.spinExtra,value=s.extraValue
    if(s.mill){
-    s.queue.push({logs:count,value:count*price*2,left:count,total:count})
-    notice('旋風快送　'+count+' 根進廠')
+    millBatch(count,value);notice('旋風快送　'+count+' 根進廠')
    }else{
-    selling({x:s.px-s.area*12,y:s.py,logs:count,value:count*price,special:true})
-    notice('旋風加賣 +'+count*price+' 金')
+    selling({x:s.px,y:s.py,logs:count,value,special:true})
+    notice('旋風加賣 +'+A.fmt(value)+' 金')
    }
-   s.spinExtra=0
+   s.spinExtra=0;s.extraValue=0
   }
   saveIdle()
  }
@@ -415,7 +336,7 @@ const Woodland=(()=>{
     let rear=Math.max(0,-(fx*V.sy+fz*V.cy))
     let off=.412+j*stepH
     let side=wiggle+rear*(.19+va*.625)
-    local(w.boards?'plank':'log',side,-.412-.036*j,off,hero?.929:.874,wiggle,turn)
+    local(w.boards?['','plank','cargo','chair'][w.job||1]:'log',side,-.412-.036*j,off,(w.boards&&w.job>1?.55:hero?.929:.874),wiggle,turn)
    }
   }
 
@@ -447,21 +368,11 @@ const Woodland=(()=>{
   }
  }
  function drawMap(view,dt){
-  const stage=V.stage(view,'grove',[.065,.745,.82]),add=stage.add,home=s.area*12
+  const stage=V.stage(view,WoodMap.terrain(s),[.065,.745,.82]),add=stage.add,home=0
   const pos=(x,z,y=0)=>V.project(view,x,z,y)
   s.touchables=[]
-  for(let k=0;k<3;k++){
-   let origin=k*12
-   if(k<2){
-    add('woodBridge',origin+6,0,.045)
-    if(k+1>=s.lands)add('woodGate',origin+5.029,0,.051)
-   }
-   for(let q=0;q<6;q++){
-    let x=origin+[3.48,-4.61,3.48,-2.98,-.71,1.72][q],z=[-4.68,3.53,1.44,-4.9,4.83,-4.65][q]
-    add(q%3?'toadstool':'outcrop',x,z,.056,q%2?1:.81,.4*q,.235)
-   }
-   drawShop(view,add,origin)
-  }
+  WoodMap.addWorld(s,view,add)
+  drawShop(view,add,0)
   let [su,sv]=pos(home,-2.73,.73)
   s.touchables.push({market:true,u:su,v:sv,w:1.41*view.zoom,h:1.57*view.zoom})
   if(s.mill){
@@ -469,16 +380,20 @@ const Woodland=(()=>{
    s.touchables.push({mill:true,u:mu,v:mv,w:1.13*view.zoom,h:1.42*view.zoom})
   }
   for(let a of s.trees){
-   let [x,z]=[a.x,a.y],h=.86+.086*(a.i%4),kind='stand'+a.k+(a.i%3)
+   let [x,z]=[a.x,a.y],h=a.giant!=null?2.17:.86+.086*(a.i%4),kind='stand'+a.k+(a.i%3)
    let [u,v]=pos(x,z)
    if(u< -view.zoom*3||u>W+view.zoom*3||v< -view.zoom||v>H+view.zoom*3)continue
    if(a.hp){
     let near=s.near===a&&s.logs<woodCap()&&!s.boards
-    if(a.k===s.area)s.touchables.push({x,y:z,u,v:v-.75*view.zoom*h,w:.785*view.zoom*h,h:1.02*view.zoom*h})
+    if(a.k===s.area)s.touchables.push({tree:a,x,y:z,u,v:v-.75*view.zoom*h,w:.785*view.zoom*h,h:1.02*view.zoom*h})
     const [pu,pv]=pos(s.px,s.py)
     const front=(v-pv)/view.zoom
     let fade=front>-.025&&front<1.89*h&&Math.abs(pu-u)<.89*view.zoom?.19:1
     let j=a.hit/.19,lean=.168*j*Math.sin(j*5.5-3)
+    if(a.giant!=null||a.rare){
+     add('treeGold',x,z,.068,h*.91,s.clock*.56)
+     if(fade===1)add('heartGem',x,z,h*2.37+.15+Math.sin(s.clock*2.73)*.124,a.giant!=null?1.82:.92,s.clock*2.53)
+    }
     if(near)add('cutMark',x,z,.058,1+.06*Math.sin(s.clock*8))
     if(a.back<=0&&a.back>-.38&&a.grown){a.back-=dt;h*=.39+.61*A.smooth(Math.min(1,-a.back/.38))}
     add(kind,x,z,.058,h,a.i*1.24,.835*h,lean,a.lean||0,.56*j*j,fade)
@@ -516,8 +431,8 @@ const Woodland=(()=>{
    c.strokeStyle='#ffffb7';c.arc(0,0,1.21*view.zoom,turn-.61,turn+.62);c.stroke()
    c.restore()
   }
-  for(let a of s.trees)if(a.hp&&a.k===s.area&&(a.hit>0||a===s.near||a.hp<a.max)){
-   let [x,y]=pos(a.x,a.y,2.35*(.86+.086*(a.i%4))+.14)
+  for(let a of s.trees)if(a.hp&&a.k===s.area&&(a.hit>0||a===s.near||a.hp<a.max||a.giant!=null)){
+   let [x,y]=pos(a.x,a.y,2.35*(a.giant!=null?2.17:.86+.086*(a.i%4))+.14)
    let w=a===s.near?35:24
    rounded(x-w*.5,y,w,5,'#4b382d',3)
    rounded(x-w*.5+1,y+.8,(w-2)*a.hp/a.max,3.4,a===s.near?'#ffda3e':'#bfff7c',2)
@@ -526,7 +441,7 @@ const Woodland=(()=>{
 
 
  function hud(a,v){
-  let home=a.area*12,short=H<336,top=short?33:48,bottom=H-(short?41:50)
+  let home=0,short=H<336,top=short?33:48,bottom=H-(short?41:50)
   let [x,y]=V.project(v,a.px,a.py,1.78)
   if(!a.moved&&!a.crew.length&&a.clock<7){
    y-=Math.sin(a.clock*5)*3
@@ -547,10 +462,7 @@ const Woodland=(()=>{
   }
   sign(home,-3.12,2.43,'收購站','#78381eef',walkToMarket)
   if(a.mill)sign(home-2.86,-2.79,2.23,a.ready.length?'木板 '+batchCount(a.ready):'加工廠','#124779ea',walkToMill)
-  if(a.area<2){
-   let next=a.area+1
-   sign(home+4.62,0,1.14,next<a.lands?islands[next].name:'開拓 '+islands[next].cost,'#382157e5',woodMenu)
-  }
+  WoodMap.signs(a,v,sign)
   if(a.rush>0)A.pill('黃金斧 ×2　'+Math.ceil(a.rush)+'s',W/2,top+16,12.5,'#fff598','#843b15ed')
   if(a.mult>=3&&a.clock-a.lastCut<1.08&&!a.spin){
    let [x,y]=V.project(v,a.px,a.py,2.14)
@@ -559,20 +471,21 @@ const Woodland=(()=>{
   A.joystick(a.stick)
   rect(0,0,W,top,'#101c31')
   let row=short?16:15,size=Math.min(14.5,W/21)
-  sprite(c,8,17,row+7,2)
-  A.text(A.fmt(a.money),29,row,size,'#ffe867','left')
-  A.text((a.boards?'木板 ':'原木 ')+a.logs+'/'+woodCap(),W*.508,row,size,a.logs===woodCap()?'#ffeb85':'#fbfffa')
+  sprite(c,8,49,row+7,2)
+  A.text(A.fmt(a.money),60,row,size,'#ffe867','left')
+  A.text((a.boards?woodGoods[a.job||1]+' ':'原木 ')+a.logs+'/'+woodCap(),(W-36)*.502+36,row,Math.min(size,(W-39)/20),a.logs===woodCap()?'#ffeb85':'#fbfffa')
   A.text(islands[a.area].name,W-10,row,size,'#91ffbf','right')
   if(!short){
    let goal='訂單 '+A.fmt(a.sold)+' / '+A.fmt(a.goal)
-   A.text(goal,9,35,11.5,'#b5d4ea','left')
-   let start=Math.min(W-80,Math.max(96,Math.ceil(c.measureText(goal).width)+19))
+   A.text(goal,40,35,11,'#b5d4ea','left')
+   let start=Math.min(W-80,Math.max(127,Math.ceil(c.measureText(goal).width)+49))
    rounded(start,32,W-start-10,6,'#3d4966',4)
    if(a.sold)rounded(start,32,Math.max(4,(W-start-10)*a.sold/a.goal),6,'#53edaa',4)
   }
-  let hint=a.until>t?a.note:a.boards?'木板值 '+A.fmt(a.value)+' 金，點收購站就能賣':a.logs>=woodCap()?(a.mill?'背包滿了！送加工廠翻倍賣':'背包滿了！點收購站自動跑回去'):!a.moved&&!a.crew.length?'滑動跑步，點樹走過去自動砍':a.ready.length?'木板已完成，到加工廠領貨':a.mill&&a.queue.length?'正在鋸木 '+batchCount(a.queue)+' 根':a.logs?'背上木材值 '+A.fmt(a.value)+' 金':a.crew.length?'伐木工 '+a.crew.length+' 人　·　'+(a.mill?'鋸台 '+a.mill+' 座':'自動砍樹賣木材'):'每根原木可賣 '+logPrice()+' 金'
+  WoodMap.overlay(a,v,top,bottom)
+  let hint=a.until>t?a.note:a.boards?woodGoods[a.job||1]+'值 '+A.fmt(a.value)+' 金，點收購站就能賣':a.logs>=woodCap()?(a.truck?'貨車正在前來收貨':a.mill?'背包滿了！送加工廠翻倍賣':'背包滿了！點收購站自動跑回去'):!a.moved&&!a.crew.length?'滑動跑步，點樹走過去自動砍':a.ready.length?'成品已完成，到加工廠領貨':a.mill&&a.queue.length?'正在鋸木 '+batchCount(a.queue)+' 根':a.logs?'背上木材值 '+A.fmt(a.value)+' 金':a.crew.length?'伐木工 '+a.crew.length+' 人　·　'+(a.mill?'鋸台 '+a.mill+' 座':'自動砍樹賣木材'):'每根原木可賣 '+logPrice()+' 金'
   if(!short||a.until>t||!a.moved||a.logs>=woodCap())A.pill(hint,W/2,bottom-18,Math.min(12.8,(W-31)/hint.length),'#fff','#102033e5',9)
-  let w=W/3,height=H-bottom
+  let w=W/4,height=H-bottom
   rect(0,bottom,W,height,'#101a31')
   function key(i,txt,sub,color,cb){
    rounded(i*w+3,bottom+3,w-6,height-6,color,9)
@@ -581,7 +494,7 @@ const Woodland=(()=>{
    zone(i*w,bottom,w,height,cb)
   }
   key(0,'去賣貨',a.logs?'＋'+A.fmt(a.value)+' 金':'收購站',a.logs?'#19816a':'#324860',walkToMarket)
-  key(1,a.mill?'去加工廠':'建加工廠',a.mill?(a.ready.length?'領 '+batchCount(a.ready)+' 片':a.queue.length?'加工 '+batchCount(a.queue)+' 根':'售價 ×2'):'75 金 · ×2',a.mill?'#206a9f':a.money>=75?'#197d69':'#3d4860',a.mill?walkToMill:woodMenu)
+  key(1,a.mill?'去加工廠':'建加工廠',a.mill?(a.ready.length?'領 '+batchCount(a.ready)+' 片':a.queue.length?'加工 '+batchCount(a.queue)+' 根':'售價 ×2'):'75 金 · ×2',a.mill?'#206a9f':a.money>=75?'#197d69':'#3d4860',a.mill?walkToMill:()=>woodMenu('factory'))
   key(2,'旋風斬',a.spin?'掃蕩中':a.burstCd>.05?'還要 '+Math.ceil(a.burstCd)+' 秒':'範圍砍伐',a.burstCd>.05?'#414464':'#b84627',whirlwind)
   if(a.burstCd>0)rounded(2*w+7,H-5,(w-14)*(1-a.burstCd/13),2.4,'#ffce5b')
  }
@@ -593,7 +506,7 @@ const Woodland=(()=>{
    if(a.freeze>0){a.freeze-=dt;F.tick(a,dt)}
    else{forestTick(dt);animate(dt)}
   }
-  let goal=Math.min(W/7.57,(H-30)/5.46,75)
+  let goal=Math.min(W/7.57,(H-30)/5.46,83)*(a.quickZoom?.632:1)
   if(!a.zoom||a.lastW!==W||a.lastH!==H)a.zoom=goal
   a.lastW=W;a.lastH=H
   a.zoom=A.ease(a.zoom,goal*(a.spin?.864:1),Math.min(1,dt*9))
