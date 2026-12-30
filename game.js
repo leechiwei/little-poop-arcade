@@ -71,7 +71,7 @@ if(games.has(id)){Arcade.refresh(s);go.classList.remove('down');return}
 go.textContent=id>=10?growthLabel():s.end?(s.end>0?'下一關':'再試一次'):id===8?'升級與開拓':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id>=9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
-function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===8){stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
+function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===8){CityView.exit();saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===8)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
 ;[...games.keys(),8,10,11,12,6,9,7,0,1,2,3,4,5].forEach(i=>{let name=names[i],b=document.createElement('button');icon(b,badge(i),48);b.dataset.game=i;b.append(name);nav.append(b);b.onclick=()=>{select(i);setGameLink(i);tone(490);b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}})
 
 function restart(n){s=S[id]=fresh(n);update()}

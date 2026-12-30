@@ -12,11 +12,11 @@ const CityView=(()=>{
   return colors.get(hex).map(v=>Math.min(255,Math.round(v*k)))
  }
  function build(name,make){
-  let rows=[],polys=[],high=0
+  let rows=[],polys=[],high=0,bounds=.12,low=0
   function face(hex,k,...pts){
    const rgb=col(hex,k)
    for(let i=1;i<pts.length-1;i++)for(let xyz of [pts[0],pts[i],pts[i+1]]){
-    high=Math.max(high,xyz[1]);rows.push(...xyz,...rgb)
+    high=Math.max(high,xyz[1]);low=Math.min(low,xyz[1]);bounds=Math.max(bounds,Math.hypot(xyz[0],xyz[2]));rows.push(...xyz,...rgb)
    }
    polys.push({rgb:'rgb('+rgb.join(',')+')',pts})
   }
@@ -51,11 +51,27 @@ const CityView=(()=>{
     let p=Math.cos(i*TAU/10)*r,q=Math.sin(i*TAU/10)*r
     a.push([x-w/2,y+p,z+q]);b.push([x+w/2,y+p,z+q])
    }
-   for(let i=0;i<10;i++){let j=(i+1)%10;face(hex,1,a[i],a[j],b[j],b[i])}
+   for(let i=0;i<10;i++){let j=(i+1)%10;face(hex,.89+.254*Math.cos(TAU*(i+.5)/10)-.07*Math.sin(TAU*(i+.5)/10),a[i],a[j],b[j],b[i])}
    face(hex,.9,...a);face(hex,.9,...b)
   }
-  make({face,block,flat,tube,disk,wheel})
-  let model={name,vertices:new Float32Array(rows),polys,high}
+  function ball(x,y,z,rx,ry,rz,hex,n=9,layers=5){
+   let prev
+   for(let i=0;i<=layers;i++){
+    let lat=Math.PI*(i/layers-.5),p=Math.cos(lat),q=Math.sin(lat)
+    let ring=Array.from({length:n},(_,j)=>[x+rx*p*Math.cos(j*TAU/n),y+ry*q,z+rz*p*Math.sin(j*TAU/n)])
+    if(prev)for(let j=0;j<n;j++){
+     let k=(j+1)%n,shade=.885+.205*(Math.sin(lat-.22))-.11*Math.cos(j*TAU/n-.54)*p
+     face(hex,shade,prev[j],prev[k],ring[k],ring[j])
+    }
+    prev=ring
+   }
+  }
+  function rim(x,y,z,r,wide,hex,n=22){
+   let edge=(i,v)=>[x+Math.cos(i*TAU/n)*v,y,z+Math.sin(i*TAU/n)*v]
+   for(let i=0;i<n;i++)face(hex,1,edge(i,r),edge(i+1,r),edge(i+1,r-wide),edge(i,r-wide))
+  }
+  make({face,block,flat,tube,disk,wheel,ball,rim})
+  let model={name,vertices:new Float32Array(rows),polys,high,low,bounds}
   models.set(name,model)
   return model
  }
@@ -297,7 +313,7 @@ const CityView=(()=>{
      float alpha=mix(fade,1.,smoothstep(.76,1.44,length(q)/focus.z));
      if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*3.,5.)>alpha*5.)discard;
     }
-    frag=vec4(rgb,1.);
+    frag=vec4(rgb,mode==2?.32:1.);
    }
  }`
 
@@ -396,34 +412,50 @@ const CityView=(()=>{
   }
   return list
  }
- function render(a){
+ // Additional stages share projection, instanced geometry and the canvas fallback.
+ function stage(a,ground,background=[.12,.74,.88]){
+  const draw=[]
+  const add=(type,x,z,y=.06,scale=1,turn=0,size=0,tilt=0,ang=0,glint=0,fade=1,light=1)=>{
+   const model=models.get(type)
+   if(!model)throw Error('No model: '+type)
+   let [u,v]=project(a,x,z,y),e=(model.bounds+Math.abs(tilt)*model.high)*scale*a.zoom
+   if(v+e-model.low*scale*a.zoom<0||v-e-model.high*a.zoom*scale>H||u+e<0||u-e>W)return
+   draw.push({o:{type,size},x,z,y,scale,turn,tilt,ang,glint,fade,light,depth:x*sy+z*cy+y*.24})
+  }
+  return {add,finish(){render(a,ground,draw,background)}}
+ }
+ function render(a,ground,list,background){
   init()
-  const ground=terrain(a),list=visible(a)
+  if(!ground){ground=terrain(a);list=visible(a)}
   if(soft){software(a,ground,list);return}
   if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
   c.clearRect(0,0,W,H)
   gl.viewport(0,0,layer.width,layer.height)
-  gl.clearColor(.087,.756,.85,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.clearColor(...(background||[.087,.756,.85]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform4f(locations.cam,a.camX,a.camZ,cy,sy)
   gl.uniform3f(locations.zoom,2*a.zoom/W,2*a.zoom/H,1-2*a.center/H)
-  gl.uniform4f(locations.hole,a.px,a.pz,a.radius,a.power>0?1:0)
+  gl.uniform4f(locations.hole,a.px,a.pz,a.radius||.00001,a.power>0?1:0)
   const [fx,fy]=project(a,a.px,a.pz)
-  gl.uniform3f(locations.focus,fx*layer.width/W,(H-fy)*layer.height/H,Math.max(1,a.radius*a.zoom*layer.width/W))
+  gl.uniform3f(locations.focus,fx*layer.width/W,(H-fy)*layer.height/H,Math.max(1,(a.focus||a.radius||1)*a.zoom*layer.width/W))
   gl.uniform1f(locations.time,a.clock%180)
   gl.uniform1i(locations.mode,1)
   drawBatch(ground,[0,0,0,1,0,0,0,1,1,0,0,0])
   const batches=new Map(),shadows=[]
-  if(!models.has('shade'))build('shade',({disk})=>disk(0,0,0,1,'#58607c',9))
+  if(!models.has('shade'))build('shade',({disk})=>disk(0,0,0,1,'#142946',13))
   for(const a of list){
    const name=a.o.type
    if(!batches.has(name))batches.set(name,[])
-   batches.get(name).push(a.x,a.y,a.z,a.scale,a.turn,a.tilt,a.ang,1,a.fade,a.glint,0,0)
-   if(!a.o.fall&&a.fade>.98){
+   batches.get(name).push(a.x,a.y,a.z,a.scale,a.turn,a.tilt,a.ang,a.light||1,a.fade,a.glint,0,0)
+   if(!a.o.fall&&a.fade>.98&&a.o.size>0){
     const r=a.o.size
     shadows.push(a.x+r*.19,.047,a.z+r*.19,r*.84,0,0,0,1,1,0,0,0)
    }
   }
-  if(shadows.length){gl.uniform1i(locations.mode,2);drawBatch('shade',shadows)}
+  if(shadows.length){
+   gl.uniform1i(locations.mode,2)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+   gl.depthMask(false);drawBatch('shade',shadows);gl.depthMask(true);gl.disable(gl.BLEND)
+  }
   gl.uniform1i(locations.mode,0)
   for(let [name,list] of batches)drawBatch(name,list)
   gl.bindVertexArray(null)
@@ -444,7 +476,7 @@ const CityView=(()=>{
     depth+=(y*cp+front*sp)
     xy.push(dx+zoom*(u*cy-v*sy),dy+zoom*(front*cp-y*sp))
    }
-   if(!isGround&&peak<0)continue
+   if(!isGround&&peak<-.006)continue
    faces.push({xy,d:depth/f.pts.length,col:f.rgb})
   }
   if(!isGround)faces.sort((a,b)=>a.d-b.d)
@@ -462,7 +494,7 @@ const CityView=(()=>{
   if(!stamps.has(ground)){
    for(let [name,entry] of stamps)if(entry.terrain)stamps.delete(name)
    let tile=document.createElement('canvas')
-   let px=Math.min(22,3000/((a.half+2)*2.6))
+   let px=Math.min(64,3000/((a.half+2)*2.7))
    tile.width=tile.height=Math.ceil(px*(a.half+2)*2.65)
    paint(tile.getContext('2d'),models.get(ground),0,0,0,0,px,tile.width/2,tile.height/2,true)
    stamps.set(ground,{tile,px,terrain:true})
@@ -485,17 +517,17 @@ const CityView=(()=>{
     c.fillStyle='#26365e52';c.beginPath();c.ellipse(x+d*.23,y+d*.18,d*.79,d*.54,0,0,TAU);c.fill()
    }
    c.globalAlpha=b.fade
-   if(b.o.fall){
-    c.globalAlpha*=Math.min(1,(1-b.o.fall)*3.5)
+   if(b.o.fall||b.tilt&&b.o.type!=='coin'){
+    if(b.o.fall)c.globalAlpha*=Math.min(1,(1-b.o.fall)*3.5)
     paint(c,model,b.turn,b.tilt,b.ang,b.y/b.scale,b.scale*z,x,y+b.y*z*sp)
    }else{
-    let angle=b.o.type==='coin'?0:Math.round(b.turn*6)/6
+    let angle=b.o.type==='coin'?0:Math.round(b.turn*4)/4
     const key=b.o.type+':'+angle
     if(!stamps.has(key)){
-     const tile=document.createElement('canvas'),r=(b.o.size/b.scale||1)*1.55
-     let px=Math.min(128,300/(model.high+2*r))
+     const tile=document.createElement('canvas'),r=Math.max(model.bounds*1.06,-model.low+.02)
+     let px=Math.min(104,280/(model.high+2*r))
      tile.width=Math.ceil(2*r*px);tile.height=Math.ceil((model.high+2*r)*px)
-     paint(tile.getContext('2d'),model,angle,0,0,0,px,r*px,(model.high+r)*px)
+     paint(tile.getContext('2d'),model,angle,0,0,-model.low,px,r*px,(model.high+r-model.low*sp)*px)
      if(stamps.size>220)for(let [n,v] of stamps){if(!v.terrain){stamps.delete(n);break}}
      stamps.set(key,{tile,r,px})
     }
@@ -505,6 +537,6 @@ const CityView=(()=>{
   }
   c.globalAlpha=1
  }
- return {enter,exit,render,project,pointer,build,models,cp,cy,sy,sp}
+ return {enter,exit,render,stage,project,pointer,build,models,cp,cy,sy,sp}
 })()
 

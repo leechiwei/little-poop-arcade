@@ -85,7 +85,7 @@ function crewTick(dt){
  while(w.route&&distance>0){
  let r=w.route,dx=r.x-w.x,dy=r.y-w.y,m=Math.hypot(dx,dy),step=Math.min(distance,m)
  if(Math.abs(dx)>.01)w.face=Math.sign(dx)
- if(m){w.x+=dx/m*step;w.y+=dy/m*step}
+ if(m){w.heading=Math.atan2(dy,dx)-Math.PI/2;w.x+=dx/m*step;w.y+=dy/m*step}
  w.speed+=step;w.gait+=step*5;distance-=step
  if(m<=step)w.route=r.next
  }
@@ -94,7 +94,7 @@ function crewTick(dt){
  let a=w.tree
  if(Math.hypot(a.x-s.area*12-w.x,a.y-w.y)>.95){w.order=null;w.tree=null;w.wait=.3;continue}
  w.face=a.x-w.x-s.area*12<0?-1:1;w.swing=.28;w.wait=.46;a.hit=.18
- w.logs++;w.value+=logPrice();a.hp--;if(!a.hp)a.back=6
+ w.logs++;w.value+=logPrice();a.hp--;if(!a.hp)a.back=6;Woodland.hit(a,w,1)
  if(w.logs===5||!a.hp){w.order=null;w.last=a.i;w.tree=null}
  saveIdle();continue
  }

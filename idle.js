@@ -5,7 +5,7 @@ function readIdle(i){
 }
 function saveIdle(won=false){
  let v={money:s.money,lv:s.lv.slice(),stage:s.n+(won?1:0)}
- if(id===8)Object.assign(v,millSnapshot(),{logs:s.logs,sold:s.sold,value:s.value,lands:s.lands,area:s.area})
+ if(id===8)Object.assign(v,millSnapshot(),{burstCd:s.burstCd||0,rush:s.rush||0,logs:s.logs,sold:s.sold,value:s.value,lands:s.lands,area:s.area})
  idleCache[id]=v
  try{localStorage.setItem('tinyIdle'+id,JSON.stringify(v))}catch{}
 }
