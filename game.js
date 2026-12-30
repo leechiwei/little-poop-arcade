@@ -62,10 +62,10 @@ if(id===7)Object.assign(z,{money:n>=7?180:120,hp:5,wave:0,towers:Array(6).fill(0
 return z}
 function update(){
 $('#tag').textContent='LV.'+String(s.n).padStart(2,'0');$('#title').textContent=names[id];$('#best').replaceChildren();icon($('#best'),7,23);$('#best').append('最高 '+records[id]+' 關')
-go.textContent=s.end?(s.end>0?'下一關':'再試一次'):id===8?'出售木材  ·  '+s.logs*s.price+' 金':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
+go.textContent=s.end?(s.end>0?'下一關':'再試一次'):id===8?'升級與開拓':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id===9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
-function select(i){if(s){s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));update()}
+function select(i){if(s){if(id===8)stopWalk();s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));update()}
 ;[6,8,9,7,0,1,2,3,4,5].forEach(i=>{let name=names[i],b=document.createElement('button');icon(b,badge(i),48);b.dataset.game=i;b.append(name);nav.append(b);b.onclick=()=>{select(i);tone(490);b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}})
 
 function restart(n){s=S[id]=fresh(n);update()}
@@ -75,7 +75,7 @@ function finish(win,msg){s.end=win?1:-1;s.msg=msg;if(id>=8)saveIdle(win);if(win)
 function jumpGoal(){return .59+.22*((s.n*7+1)%11)/10}
 function width(){return Math.max(.135,.26-s.n*.012)}
 function start(){if(s.end){if(s.end>0)restart(s.n+1);else $('#reset').click();return}
-if(id===8){sellLogs();return}
+if(id===8){woodMenu();return}
 if(id>=6){
  if(s.run){s.run=false;s.pause=true}
  else{if(id===7&&!s.pause){if(!s.towers.some(Boolean)){s.note='先點 ＋ 蓋一座塔';s.until=t+1.3;return} s.wave++;s.left=6+s.wave*2;s.timer=0}
@@ -86,22 +86,25 @@ else if(id===5){let [x,w]=s.blocks.at(-1),left=Math.max(x,s.x),right=Math.min(x+
 else if(id===3&&s.history.length){s.vials=s.history.pop();s.chosen=-1;update()}
 else if(id!==0){s.hint=t+1.3;tone(330)}}
 function release(){if(!s.hold)return;s.hold=false;s.air=.001;s.dist=s.charge*.85;go.classList.remove('down');tone(540,.16)}
-go.onpointerdown=e=>{go.setPointerCapture(e.pointerId);start()};go.onpointerup=release
+go.onpointerdown=e=>{go.setPointerCapture(e.pointerId);if(id!==8)start()};go.onpointerup=release
 go.onpointercancel=cv.onpointercancel=()=>{s.hold=false;go.classList.remove('down')}
 go.oncontextmenu=cv.oncontextmenu=e=>e.preventDefault()
-go.onclick=e=>{if(!e.detail&&id!==0)start()}
+go.onclick=e=>{if(id===8||(!e.detail&&id!==0))start()}
 window.onkeydown=e=>{if(e.code==='Space'&&!$('dialog').open){e.preventDefault();if(!e.repeat)start()}}
 window.onkeyup=e=>{if(e.code==='Space')release()}
-let zones=[];select(6)
+let zones=[];select(location.hash==='#forest'?8:6)
+window.addEventListener('hashchange',()=>{if(location.hash==='#forest')select(8)})
 function zone(x,y,w,h,fn){zones.push({x,y,w,h,fn})}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height
 if(s.end||id===0||id===5||s.pause)return start()
+if(id===8){woodDown(e,x,y);return}
 if(id===6){if(!s.run)start();s.drag=true;aim(x);return}
 zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
 function aim(x){s.target=Math.max(-.69,Math.min(.69,(x-W/2)/Math.min(W*.45,H*.73)))}
-cv.onpointermove=e=>{if(id===6&&s.drag&&s.run&&!s.end){let r=cv.getBoundingClientRect();aim((e.clientX-r.left)*W/r.width)}}
-cv.onpointerup=()=>{s.drag=false;release()}
-cv.onlostpointercapture=()=>s.drag=false
+cv.onpointermove=e=>{if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){let r=cv.getBoundingClientRect();aim((e.clientX-r.left)*W/r.width)}}
+cv.onpointerup=e=>{if(id===8)woodUp(e);s.drag=false;release()}
+cv.onlostpointercapture=e=>{if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
+window.addEventListener('blur',()=>{if(id===8)stopWalk()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&id>=6&&s.run&&!s.end)start()})
 $('#cup').addEventListener('click',()=>{if(id>=6&&s.run&&!s.end)start()})
 function jump(dt){

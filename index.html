@@ -16,10 +16,19 @@ nav{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 9
 dialog{background:#24213e;color:white;border:2px solid #8173bb;border-radius:18px;width:min(92%,400px)}dialog::backdrop{background:#090821bc}dialog p{display:flex;align-items:center;gap:10px}strong{margin-left:auto;color:#ffd45c}
 #stars{position:fixed;inset:0;z-index:-1;pointer-events:none}svg{width:24px;height:24px}
 @media(max-width:600px){main{width:94%}h1,b{font-size:21px}header{gap:7px}header button{min-width:41px;min-height:42px;padding:6px}nav{gap:8px}nav button{flex-basis:22%;font-size:14px;height:94px}#screen{height:clamp(268px,calc(100svh - 369px),540px)}section{margin:16px 0 21px;gap:9px}h2{font-size:19px}#best{font-size:14px}}
+
+#camp{padding:18px;width:min(94%,430px);max-height:90svh}
+#camp p{font-size:15px;color:#ffd575;margin:10px 0}
+#camp h3{font-size:16px;margin:14px 0 6px;color:#83ffe0}
+#camp .buy{width:100%;display:flex;justify-content:space-between;text-align:left;gap:6px;margin-bottom:7px;padding:7px 10px 10px;line-height:1.4}
+#camp small{display:block;color:#cecbe5;font-size:13px;font-weight:500}
+#camp em{font-size:14px;font-style:normal;color:#ffdc62;white-space:nowrap}
+#camp .ready{border-color:#59e8bc;background:#154741}
+#camp .short em{color:#e2b9b9}
 </style>
 <canvas id="stars"></canvas><main><header><span id="logo"></span><h1>小糞 <b>GAME</b></h1><button id="sound" aria-label="音效"></button><button id="cup" aria-label="最佳紀錄"></button></header>
 <article><span id="tag"></span><h2 id="title"></h2><span id="best"></span></article>
 <div class="frame"><canvas id="screen"></canvas></div>
 <section><button id="reset" aria-label="重玩本關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 4v7h7M4 11a8 8 0 1 1 2 7"/></svg></button><button id="go"></button></section><nav></nav>
-<dialog><div class="row"><h2>最佳紀錄</h2><button onclick="this.closest('dialog').close()">✕</button></div><div id="scores"></div></dialog></main><script src="idle.js"></script><script src="runner.js"></script><script src="game.js"></script></html>
+<dialog><div class="row"><h2>最佳紀錄</h2><button onclick="this.closest('dialog').close()">✕</button></div><div id="scores"></div></dialog></main><dialog id="camp"><div class="row"><h2>升級與開拓</h2><button aria-label="回到林場" onclick="this.closest('dialog').close()">✕</button></div><div id="goods"></div></dialog><script src="forest.js"></script><script src="idle.js"></script><script src="runner.js"></script><script src="game.js"></script></html>
 
