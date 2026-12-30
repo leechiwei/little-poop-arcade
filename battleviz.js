@@ -438,9 +438,10 @@ const BattleView=(()=>{
   const u=W-53,y=v.bottom-25
   let tap=v.compact?31:38
   let name=a.route?'巨貓掌':'震波'
-  let clock=a.pulse>0?Math.ceil(a.pulse)+'s':name+'！'
+  const boss=G.pawBoss(a)
+  let clock=a.pulse>0?Math.ceil(a.pulse)+'s':boss?'拍巨獸！':name+'！'
   if(a.run){
-   let fill=a.pulse>0?'#303252e3':'#187ad9'
+   let fill=a.pulse>0?'#303252e3':boss?'#b53827':'#187ad9'
    rounded(u-42,y-tap/2,87,tap,'#161735',11)
    rounded(u-40,y-tap/2+2,83,tap-4,fill,10)
    A.text(a.pulse>0?name+' '+clock:clock,u+1,y,13,'#fffcb0')

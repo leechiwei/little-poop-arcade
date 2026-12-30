@@ -25,7 +25,12 @@ const Siege=(()=>{
    ring:null,evo:[],pick:null,nextPick:14,until:0,delay:0,heat:0,big:null,beat:0,burst:0,show:0,preview:[]})
   F.init(a)
   if(route){
-   a.money=155+Math.min(65,(a.n-1)*8);a.hp=a.maxHp=5;a.wave=0;a.buildType=0
+   // The story ends at 9. In free play, enemy growth levels off to match the fixed tower slots and upgrade cap.
+   const extra=Math.max(0,a.n-9)
+   a.threat=extra?8+7*extra/(7+extra):a.n-1
+   a.pawCooldown=9.35-Math.min(1.35,extra*.15)
+   a.money=155+Math.min(65,(a.n-1)*8)+Math.min(60,extra*6)
+   a.hp=a.maxHp=5;a.wave=0;a.buildType=0
    a.padCost=[60,80,110,145]
    a.road=[[-7,-5.35],[4.82,-5.35],[4.82,0],[-4.82,0],[-4.82,5.35],[4.76,5.35]].map(([x,z])=>world(x,z+x*.093))
    a.pads=[[-4.37,-2.68],[-1.08,-2.68],[2.13,-2.68],[-2.06,2.66],[1.04,2.66],[4.28,2.66]].map(([x,z])=>world(x,z+x*.093))
@@ -69,9 +74,9 @@ const Siege=(()=>{
   let mult=[1,.68,2.13,1.37,1][kind]
   let hp,speed,pos
   if(a.route){
-   const step=Math.pow(1+.127*(a.n-1),1.14)
+   const step=Math.pow(1+.127*a.threat,1.14)
    hp=Math.ceil(([0,9,18,33][a.wave])*step*mult*(boss?11.5:1))
-   speed=(2.48+.219*a.wave+.051*Math.min(19,a.n-1))*[1,1.38,.85,1,.59][kind]
+   speed=(2.48+.219*a.wave+.051*a.threat)*[1,1.38,.85,1,.59][kind]
    pos=atRoad(a,0)
   }else{
    const gain=(1+.41*(a.n-1)+.142*(a.n-1)**2)
@@ -215,17 +220,20 @@ const Siege=(()=>{
   }
   a.shots=a.shots.filter(b=>b.age<b.flight)
  }
+ function pawBoss(a){
+  return a.route&&a.n>9&&a.big&&!a.big.dead?a.big:null
+ }
  function pulse(a,x=0,z=0){
   if(!a.run||a.pause||a.pick||a.end)return
   if(a.pulse>0){notice('技能還要 '+Math.ceil(a.pulse)+' 秒');return}
   if(a.route){
    let ordered=a.mobs.filter(m=>!m.dead).sort((u,v)=>v.p-u.p)
    if(!ordered.length){notice('敵人出現時再施放');return}
-   let target=ordered[0]
+   let target=pawBoss(a)||ordered[0]
    if(typeof x==='number'&&arguments.length>1)target=ordered.sort((u,v)=>dist(u,{x,z})-dist(v,{x,z}))[0]
    x=target.x;z=target.z
    a.ring={x,z,age:0,sent:false}
-   a.pulse=9.35;F.sound('whirl',.62)
+   a.pulse=a.pawCooldown;F.sound('whirl',.62)
   }else{
    a.pulse=a.evo.includes(5)?2.9:5.8
    a.ring={x:0,z:0,age:0,seen:new Set()}
@@ -243,7 +251,7 @@ const Siege=(()=>{
     r.sent=true;F.sound('boom');F.shake(a,5)
     F.ring(a,r.x,r.z,.18,2.95,'#ffeda7',.46,7,true)
     F.spray(a,r.x,r.z,.32,25,['#ff825a','#ffd33e','#ffffd7'],1.46)
-    for(let m of a.mobs)if(dist(m,r)<3.15)strike(a,m,Math.round((18+5*a.wave)*(1+.074*(a.n-1))),9,4)
+    for(let m of a.mobs)if(dist(m,r)<3.15)strike(a,m,Math.round((18+5*a.wave)*(1+.074*Math.min(19,a.n-1))),9,4)
    }
    if(r.age>.61)a.ring=null
   }else{
@@ -379,6 +387,6 @@ const Siege=(()=>{
    }
   }
  }
- return {begin,init,tick,world,pulse,build,choose,price,buy,cost,perks,cats}
+ return {begin,init,tick,world,pulse,pawBoss,build,choose,price,buy,cost,perks,cats}
 })()
 
