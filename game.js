@@ -20,10 +20,7 @@ function badge(i){return i>5?i+4:i}
 function sprite(ctx,i,x,y,u){let rows=sprites[i].split('/');rows.forEach((r,j)=>[...r].forEach((p,h)=>{if(pal[p]){ctx.fillStyle=pal[p];ctx.fillRect(Math.round(x-rows[0].length*u/2)+h*u,Math.round(y-rows.length*u)+j*u,u,u)}}))}
 function icon(el,i,n){let a=document.createElement('canvas');a.width=a.height=16;a.style.width=n+'px';sprite(a.getContext('2d'),i,8,15,1);let img=document.createElement('img');img.width=img.height=n;img.alt='';img.src=a.toDataURL();el.append(img)}
 icon($('#logo'),6,42);icon($('#cup'),7,30)
-let audio,on=true
-function tone(f,d=.09){if(!on||!window.AudioContext)return;audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
-function volume(){$('#sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"><path fill="white" d="M3 9h4l5-5v16l-5-5H3Z"/><path d="'+(on?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')+'"/></svg>'}
-volume();$('#sound').onclick=()=>{on=!on;volume();tone(700)}
+Speaker.install()
 let id=0,S=[],s,W,H,t=0,base,bg,records=[0,0,0,0,0,0]
 try{records=JSON.parse(localStorage.poopBest)}catch{}
 records=names.map((_,i)=>Number(records?.[i])||0)
@@ -42,6 +39,24 @@ bg=a}
 function resize(){let r=cv.getBoundingClientRect();H=cv.height=Math.round(r.height/1.14);W=cv.width=Math.round(r.width/1.14);if(id===6||id>=8){cv.width=W*2;cv.height=H*2;c.scale(2,2);cv.style.imageRendering="auto"}else cv.style.imageRendering="pixelated";base=Math.round(H*.68);landscape()
 let a=$('#stars');a.width=innerWidth;a.height=innerHeight;let g=a.getContext('2d');for(let i=0;i<a.width*a.height/5700;i++){let x=Math.random()*a.width,y=Math.random()*a.height;rect(x,y,2,2,'#7978ac99',g);if(i%9==0){rect(x-3,y,8,2,'#544e86',g);rect(x,y-3,2,8,'#544e86',g)}}}
 resize();window.addEventListener('resize',resize)
+if(window.ResizeObserver)new ResizeObserver(()=>{let r=cv.getBoundingClientRect();if(Math.round(r.height/1.14)!==H||Math.round(r.width/1.14)!==W)resize()}).observe(cv)
+let focused=false
+function focusPlay(next){
+ focused=next;document.body.classList.toggle('focused',next)
+ let title=next?'還原畫面':'放大遊戲'
+ $('#fit').setAttribute('aria-label',title);$('#fit').title=title
+ resize()
+}
+$('#fit').onclick=()=>{
+ focusPlay(!focused)
+ const root=document.documentElement
+ try{
+  if(focused&&navigator.maxTouchPoints>0&&!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:'hide'})?.catch(()=>{})
+  else if(!focused&&document.fullscreenElement)document.exitFullscreen()?.catch(()=>{})
+ }catch{}
+}
+document.addEventListener('fullscreenchange',()=>{if(focused&&!document.fullscreenElement)focusPlay(false)})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused&&!document.querySelector('dialog[open]'))focusPlay(false)})
 function cliff(x,y,w){
 rect(x,y,w,H,'#302043');for(let i=0;i<w-5;i+=12)for(let j=16;j<H-y;j+=12)rect(x+i+3,y+j,Math.min(w-i-5,12),12,['#844238','#a35139','#663646','#93473e'][Math.abs(Math.floor(Math.sin(i*88+j)*35))%4])
 for(let i=3;i<w-7;i+=9){rect(x+i,y+9,9,10+i%7,'#4d302c');rect(x+i,y+5,9,8+i%7,'#318740');rect(x+i,y+3,9,6+i%5,'#82da36');if(i%5===0)rect(x+i,y-5,3,6,'#75d539')}

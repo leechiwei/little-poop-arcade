@@ -4,12 +4,6 @@ const Impact=(()=>{
  const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  let noiseBuffer
  const last=Object.create(null)
- function unlock(){
-  if(!on||!window.AudioContext)return
-  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
- }
- window.addEventListener('pointerdown',unlock,{passive:true,capture:true})
- window.addEventListener('keydown',unlock,{passive:true})
  function sound(kind,vol=1){
   if(!on||!audio||audio.state!=='running')return
   let t=audio.currentTime
@@ -34,7 +28,7 @@ const Impact=(()=>{
    g.gain.exponentialRampToValueAtTime(.0001,now+duration)
    mod.setValueAtTime(f1*rand(.92,1.08),now)
    mod.exponentialRampToValueAtTime(f2,now+duration*.81)
-   g.connect(audio.destination);src.start(now);src.stop(now+duration+.01)
+   g.connect(Speaker.dest());src.start(now);src.stop(now+duration+.01)
   }
   if(kind==='chip'||kind==='chop'){
    burst(.12,.145,222,61,'triangle')
