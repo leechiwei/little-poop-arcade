@@ -1,6 +1,21 @@
 // Keep the game live behind a single menu control. Native fullscreen is an
 // optional enhancement. The page itself always fills its viewport.
+// The world uses the complete display. W and H are the unobstructed area
+// reserved for HUD layout, pointer coordinates and camera projection.
+const bleed={left:0,right:0,top:0,bottom:0,w:0,h:0}
 const PlayScreen=(()=>{
+ function measure(){
+  const canvas=cv.getBoundingClientRect(),safe=$('#safe').getBoundingClientRect()
+  const px=x=>Math.max(0,Math.round(x/1.14))
+  let left=px(safe.left-canvas.left),top=px(safe.top-canvas.top)
+  const w=Math.max(1,px(canvas.width)),h=Math.max(1,px(canvas.height))
+  let width=Math.max(1,px(safe.width)),height=Math.max(1,px(safe.height))
+  return {w,h,width,height,left,top,right:Math.max(0,w-left-width),bottom:Math.max(0,h-top-height)}
+ }
+ function changed(){
+  const b=measure()
+  return b.w!==bleed.w||b.h!==bleed.h||b.width!==W||b.height!==H||b.left!==bleed.left||b.top!==bleed.top
+ }
  let tried=false,wanted=true,wasFull=false
  function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
  function root(){return document.documentElement}
@@ -58,7 +73,7 @@ const PlayScreen=(()=>{
   const dock=id===8||id>=10
   const battle=id===6||id===7||id===9
   $('#reset').dataset.caption=id===8?'回營地':id===13?'回中心':'重玩'
-  go.hidden=!!(s.end&&id!==13||battle&&s.run&&!s.pause||s.pick&&!s.pause||id===5&&s.blocks?.length>1)
+  go.hidden=!!(s.done&&id===13||s.end&&id!==13||battle&&s.run&&!s.pause||s.pick&&!s.pause||id===5&&s.blocks?.length>1)
   go.classList.toggle('corner',dock)
   go.classList.toggle('standby',battle)
   go.classList.toggle('minor',id===1||id===2||id===3||id===4)
@@ -72,6 +87,6 @@ const PlayScreen=(()=>{
   if(id===4&&!s.end)go.hidden=true
   if(id===2&&!s.end)go.hidden=true
  }
- return {install,arrange,refresh}
+ return {install,arrange,refresh,measure,changed}
 })()
 

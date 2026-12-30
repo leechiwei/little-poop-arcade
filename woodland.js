@@ -469,7 +469,7 @@ const Woodland=(()=>{
    label(a.mult+' 連斬',A.clamp(x,42,W-42),Math.max(top+16,y),15,'#ffef69')
   }
   A.joystick(a.stick)
-  rect(0,0,W,top,'#101c31')
+  rounded(0,0,W,top,'#101c31db',9)
   let row=short?16:15,size=Math.min(14.5,W/21)
   sprite(c,8,49,row+7,2)
   A.text(A.fmt(a.money),60,row,size,'#ffe867','left')
@@ -486,7 +486,7 @@ const Woodland=(()=>{
   let hint=a.until>t?a.note:a.boards?woodGoods[a.job||1]+'值 '+A.fmt(a.value)+' 金，點收購站就能賣':a.logs>=woodCap()?(a.truck?'貨車正在前來收貨':a.mill?'背包滿了！送加工廠翻倍賣':'背包滿了！點收購站自動跑回去'):!a.moved&&!a.crew.length?'滑動跑步，點樹走過去自動砍':a.ready.length?'成品已完成，到加工廠領貨':a.mill&&a.queue.length?'正在鋸木 '+batchCount(a.queue)+' 根':a.logs?'背上木材值 '+A.fmt(a.value)+' 金':a.crew.length?'伐木工 '+a.crew.length+' 人　·　'+(a.mill?'鋸台 '+a.mill+' 座':'自動砍樹賣木材'):'每根原木可賣 '+logPrice()+' 金'
   if(!short||a.until>t||!a.moved||a.logs>=woodCap())A.pill(hint,W/2,bottom-18,Math.min(12.8,(W-31)/hint.length),'#fff','#102033e5',9)
   let w=W/4,height=H-bottom
-  rect(0,bottom,W,height,'#101a31')
+  rounded(0,bottom,W,height,'#101a31ac',9)
   function key(i,txt,sub,color,cb){
    rounded(i*w+3,bottom+3,w-6,height-6,color,9)
    A.text(txt,(i+.5)*w,bottom+height*.357,Math.min(14.4,W/21),'#fff')

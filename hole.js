@@ -7,7 +7,9 @@
  const bar=[9,20,38,65,114,190,320,540,830,1550]
  const cash=[1,2,3,5,8,12,20,40,70,600]
  const colors=['#ffe865','#ff9359','#69e7c9','#b7ff73','#ff9bdc','#6be9ff','#ffbe5b','#e5b3ff','#ffec7a','#ffdd59']
- const cities=['晴海市','櫻花灣','彩虹港']
+ const nextGrowth=a=>Math.ceil(bar[a.size]*a.levelCost)
+ const foodName=(a,t)=>t===9?a.landmark:tiers[t]
+ const chainBonus=a=>a.combo>=12?2+a.ranks[2]*.25:1
  function populate(a){
   let seed=A.random(a.n*12559),n=0,items=[]
   function put(type,tier,x,z,size,turn=0,scale=1){
@@ -17,12 +19,13 @@
   const coin=(x,z)=>put('coin',0,x,z,.29)
   for(let i=-3;i<3;i++)for(let j=-3;j<3;j++){
    let u=(i+.5)*a.grid,v=(j+.5)*a.grid,city=a.n%3
+   ;[u,v]=Skyline.location(a,u,v)
    function item(type,t,x,z,r,rot=0,k=1){return put(type,t,u+x,v+z,r,rot,k)}
    let residential=Math.hypot(u,v)<12
    let right=i>=0?1:-1,front=j>=0?1:-1
    let zi=Math.floor(seed()*6)
    if(i===0&&j===-2){
-    a.goal=item('crown',9,0,0,4.05)
+    a.goal=item(a.landmarkType,9,0,0,4.05)
    }else if(residential||seed()<.48){
     item('shop'+(zi%4),6,2*right,1.93*front,2.04)
     item('kiosk',5,-2.14*right,1.81*front,1.47,0,.9)
@@ -60,23 +63,25 @@
    for(let i=0;i<5;i++)coin(c*(2.24+i*.74),s*(2.24+i*.74))
    for(let i of [-1,1])put('cone',1,c*2.16-i*s*1.15,s*2.16+i*c*1.15,.31)
   }
+  Skyline.place(a,put)
   a.objects=items
  }
- function init(){
-  let d=A.read(key)
+ function init(d=A.read(key)){
   let a={n:d.n||1,grid:14,half:44,px:d.x||0,pz:d.z||0,camX:d.x||0,camZ:d.z||0,
     size:d.size||0,mass:d.mass||0,lv:d.lv||[0,0,0],money:d.money||0,clock:0,power:d.power||0,cool:d.cool||0,chain:0,combo:0,ttl:0,
     fx:[],streaks:[],idle:0,auto:!!d.auto,step:0,goal:null,flash:0,sound:0,saveIn:.5,zoom:0,objects:[],done:false,stick:null,tx:0,tz:0,vx:0,vz:0}
+  Skyline.init(a,d)
   populate(a)
   for(let i of d.eaten||[])if(a.objects[i])a.objects[i].eaten=true
   a.eaten=a.objects.filter(o=>o.eaten).length
   a.radius=radii[a.size]*1.02
-  a.done=a.goal.eaten
+  a.found=a.emblems.filter(o=>o.eaten).length
+  a.done=a.goal.eaten&&(!a.sweep||a.cleaned)
   a.help=a.eaten===0?4:0
   return a
  }
  function save(a){
-  A.store(key,{n:a.n,x:a.px,z:a.pz,size:a.size,mass:a.mass,money:a.money,lv:a.lv,power:a.power,cool:a.cool,auto:a.auto,eaten:a.objects.filter(o=>o.eaten).map(o=>o.key)})
+  A.store(key,{...Skyline.snapshot(a),n:a.n,x:a.px,z:a.pz,size:a.size,mass:a.mass,money:a.money,lv:a.lv,power:a.power,cool:a.cool,auto:a.auto,eaten:a.objects.filter(o=>o.eaten).map(o=>o.key)})
   a.saveIn=.75
  }
  function layout(a){
@@ -88,8 +93,8 @@
  }
  function drop(a,o){
   o.eaten=true;a.eaten++
-  a.combo=a.chain>0?a.combo+1:1;a.chain=1.38
-  let raw=cash[o.tier]*(1+a.lv[2]*.4+(a.n-1)*.17)*(a.combo>=12?2:1)+(a.fraction||0)
+  a.combo=a.chain>0?a.combo+1:1;a.chain=1.38+a.ranks[2]*.18
+  let raw=cash[o.tier]*(1+a.lv[2]*.4+(a.n-1)*.17)*chainBonus(a)+(a.fraction||0)
   let reward=Math.floor(raw+1e-6);a.fraction=raw-reward
   a.money+=reward;a.mass+=xp[o.tier]
   const [x,y]=V.project(a,a.px,a.pz)
@@ -97,22 +102,21 @@
    a.fx.push({x:x+(Math.random()-.5)*50,y:y-a.radius*a.zoom*.5,text:'+'+reward,age:0,col:'#ffee76'})
   }
   if(a.sound<=0){tone(o.tier>=6?95:222+20*Math.min(a.combo,13),o.tier>=5?.17:.07);a.sound=.065}
-  if(a.size<9&&a.mass>=bar[a.size]){
-   a.mass-=bar[a.size];a.size++;a.flash=.52
-   A.message(a,'變大了！現在可以吞'+tiers[a.size],1.28)
+  if(a.size<9&&a.mass>=nextGrowth(a)){
+   a.mass-=nextGrowth(a);a.size++;a.flash=.52
+   A.message(a,'變大了！現在可以吞'+foodName(a,a.size),1.28)
    tone(588+a.size*33,.16)
   }
-  if(o.tier===9){
-   a.done=true;a.auto=false;a.stick=null;a.money+=300*a.n
-   A.record(idNo,a.n);save(a);tone(990,.3)
-  }
+  Skyline.consume(a,o)
+  if(o.seal||a.done)save(a)
+  if(a.done)update()
  }
  function seek(a){
   let nearest=null,score=Infinity
   for(let o of a.objects){
    if(o.eaten||o.fall||o.tier>a.size)continue
    let d=Math.hypot(o.x-a.px,o.z-a.pz)
-   let cost=d/(1+o.tier*.72+(o.tier===9?500:0))
+   let cost=d/(1+o.tier*.72+(o.tier===9?500:o.seal?3.2:0))
    if(cost<score){nearest=o;score=cost}
   }
   return nearest
@@ -140,13 +144,13 @@
   a.vz+=((dist>.001?dz/dist*speed*pace:0)-a.vz)*force
   let limit=a.half-Math.min(a.radius*.58,2)
   a.px=A.clamp(a.px+a.vx*dt,-limit,limit);a.pz=A.clamp(a.pz+a.vz*dt,-limit,limit)
-  const fill=Math.min(1,a.mass/bar[a.size])
-  let size=A.ease(radii[a.size],radii[a.size+1],fill*.66)
+  const fill=Math.min(1,a.mass/nextGrowth(a))
+  let size=a.sweep?6+7*(a.eaten/a.objects.length)**1.6:A.ease(radii[a.size],radii[a.size+1],fill*.66)
   a.radius=A.ease(a.radius,size,Math.min(1,dt*7))
   a.camX=A.ease(a.camX,a.px+a.vx*.15,Math.min(1,dt*8))
   a.camZ=A.ease(a.camZ,a.pz+a.vz*.15,Math.min(1,dt*8))
-  a.zoom=A.ease(a.zoom,a.unit/(8.5+a.radius*6),Math.min(1,dt*4))
-  let attract=a.radius*(1.48+.17*a.lv[0])+(a.power>0?3.2:0)+.25
+  a.zoom=A.ease(a.zoom,a.unit/(8.5+Math.min(a.radius,10)*5.85),Math.min(1,dt*4))
+  let attract=a.radius*(1.48+.17*a.lv[0])+(a.power>0?3.2+.65*a.ranks[1]:0)+.25
   a.near=null
   let closest=1e6
   for(let o of a.objects){
@@ -197,14 +201,14 @@
   c.restore()
  }
  function heading(a){
-  let target=a.size===9?a.goal:seek(a)
+  let target=a.size===9&&!a.sweep?a.goal:seek(a)
   if(!target)return
   let [x,y]=V.project(a,target.x,target.z)
   let edge=x<22||x>W-22||y<a.hud+25||y>a.bottom-29
-  if(a.size<9&&!edge)return
+  if(target!==a.goal&&!edge)return
   if(a.size<9&&a.chain>.2)return
   if(!edge){
-   A.pill('王冠大樓',x,Math.max(a.hud+18,y-42),12,'#ffe351')
+   A.pill(a.landmark,x,Math.max(a.hud+51,y-42),12,'#ffe351')
    return
   }
   let theta=Math.atan2(y-a.center,x-W/2)
@@ -224,10 +228,10 @@
   c.globalAlpha=1
   if(!a.done)heading(a)
   const h=a.hud,step=h*.5,row=step*.56
-  rect(0,0,W,h,'#111934')
+  rounded(0,0,W,h,'#111934e0',8)
   sprite(c,8,47,row+7,2)
   A.text(A.fmt(a.money),57,row,Math.min(14,W/22),'#ffe462','left')
-  A.text(cities[(a.n-1)%3]+' '+a.n,W*.541,row,Math.min(W/22,14),'#fefffe')
+  A.text(a.city+' '+a.n,W*.541,row,Math.min(W/22,14),'#fefffe')
   rounded(W-74,3,70,step-1,a.auto?'#139d7f':'#434564',8)
   A.text(a.auto?'自動中':'自動吞',W-39,row+1,13)
   zone(W-84,0,84,step+8,()=>{
@@ -235,30 +239,22 @@
    a.auto=!a.auto;a.dest=null;a.target=null;a.stick=null;a.help=0
    A.message(a,a.auto?'自動找食物 · 滑動接手':'手動操控',1.05);save(a);tone(560)
   })
-  let y=step*1.53,pr=a.size===9?1:Math.min(1,a.mass/bar[a.size]),x=72,w=W-169
-  A.text('Lv.'+(a.size+1)+' '+(a.size===9?'王冠':tiers[a.size]),6,y,11.7,colors[a.size],'left')
+  let y=step*1.53,pr=a.sweep?a.eaten/a.objects.length:a.size===9?1:Math.min(1,a.mass/nextGrowth(a)),x=72,w=W-171
+  A.text('Lv.'+(a.size+1)+' '+(a.size===9?'巨洞':tiers[a.size]),6,y,11.7,colors[a.size],'left')
   rounded(x,y-5,w,10,'#434768',5)
   if(pr>.01)rounded(x,y-5,Math.max(3,w*pr),10,colors[a.size],5)
-  A.text(a.done?'本城完成':a.size===9?'吞下王冠大樓':'下一級 '+tiers[a.size+1],W-6,y,12,'#edf1ff','right')
-  if(!a.done&&a.chain>0&&a.combo>=2){
-   A.pill(a.combo+' 連吞'+(a.combo>=12?' ×2':''),57,h+18,13,a.combo>=12?'#ffdd4e':'#fff','#201849df',9)
+  A.text(a.done?'本城完成':a.sweep?'全清 '+Math.floor(pr*100)+'%':a.size===9?'吞下'+a.landmark:'下一級 '+foodName(a,a.size+1),W-6,y,12,'#edf1ff','right')
+  if(a.done){Skyline.win(a);return}
+  Skyline.controls(a)
+  if(a.chain>0&&a.combo>=2){
+   A.pill(a.combo+' 連吞'+(a.combo>=12?' ×'+chainBonus(a):''),W/2,h+18,W<330?11:13,a.combo>=12?'#ffdd4e':'#fff','#201849df',9)
   }
   if(!a.done&&a.power>0)A.pill('重力 '+a.power.toFixed(1),W-46,h+18,13,'#ffec8b','#a84524')
-  if(!a.done&&a.ttl>0)A.pill(a.toast,W/2,a.bottom-25,14,'#fffabd')
+  if(a.ttl>0)A.pill(a.toast,W/2,a.bottom-(a.sweep?55:25),14,'#fffabd')
   else if(a.help>0)A.pill('滑動黑洞，從金幣開始吞！',W/2,a.bottom-25,14)
-  else if(a.near&&a.chain<=0&&!a.auto)A.pill('Lv.'+(a.near.tier+1)+' 可吞'+tiers[a.near.tier],W/2,a.bottom-25,13,'#fff1a1')
-  else if(!a.done&&a.size===9)A.pill('跟著箭頭吃掉王冠大樓',W/2,a.bottom-25,13,'#fff1a1')
+  else if(a.near&&a.chain<=0&&!a.auto)A.pill('Lv.'+(a.near.tier+1)+' 可吞'+foodName(a,a.near.tier),W/2,a.bottom-25,13,'#fff1a1')
+  else if(!a.sweep&&a.size===9)A.pill('跟著箭頭吃掉'+a.landmark,W/2,a.bottom-25,13,'#fff1a1')
   A.joystick(a.stick)
-  if(a.done){
-   rect(0,h,W,H-h,'#13113690')
-   let yy=a.center-53
-   rounded(W*.09,yy,W*.82,111,'#181b40f7',18)
-   A.text('吞城成功！',W/2,yy+26,24,'#fff184')
-   A.text('吞掉 '+a.eaten+' 件  ·  獎金 +'+A.fmt(300*a.n),W/2,yy+60,15)
-   A.text('點畫面繼承升級，前往下一城',W/2,yy+87,13,'#b9defa')
-   zone(0,0,W,H,()=>activate(a))
-   return
-  }
   A.upgradeBar(a,['磁力','移速','收益'].map((txt,i)=>({
    title:txt+' Lv.'+(a.lv[i]+1),cost:Math.round([15,30,45][i]*1.65**a.lv[i]),full:a.lv[i]>=[9,7,15][i],
    buy(){a.lv[i]++;A.message(a,['吸力範圍擴大','移動速度提升','吞噬獎金提高'][i])}
@@ -266,18 +262,17 @@
  }
  function action(a){
   if(a.done)return '下一座城市  ›'
-  if(a.power>0)return '超重力吸入！ '+Math.ceil(a.power)+'s'
-  if(a.cool>0)return '超重力充能  '+Math.ceil(a.cool)+'s'
+  if(a.power>0)return '重力 '+Math.ceil(a.power)+'s'
+  if(a.cool>0)return '充能 '+Math.ceil(a.cool)+'s'
   return '釋放超重力'
  }
  function activate(a){
   if(a.done){
-   let memory={n:a.n+1,lv:a.lv,money:a.money}
-   A.store(key,memory)
-   Object.assign(a,init(),memory,{fraction:0,target:null,dest:null,done:false});layout(a);update();tone(610);return
+   let memory={...Skyline.snapshot(a),n:a.n+1,lv:a.lv,money:a.money,sweep:false,cleaned:false}
+   Object.assign(a,init(memory),{fraction:0,target:null,dest:null});layout(a);save(a);update();tone(610);return
   }
   if(a.cool>0){A.message(a,'再 '+Math.ceil(a.cool)+' 秒可用',.6);return}
-  a.power=4.8;a.cool=14;a.help=0;a.flash=.47
+  a.power=4.8;a.cool=14-.6*a.ranks[1];a.help=0;a.flash=.47
   tone(83,.32);save(a);A.action(action(a))
  }
  function stop(a){a.dest=null;a.stick=null;a.vx=a.vz=0}

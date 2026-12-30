@@ -54,7 +54,7 @@ const Arcade = {
   },
   point(e){
     let r=cv.getBoundingClientRect()
-    return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]
+    return [(e.clientX-r.left)*bleed.w/r.width-bleed.left,(e.clientY-r.top)*bleed.h/r.height-bleed.top]
   },
   pauseOpen(){return !!document.querySelector('dialog[open]')||document.hidden},
   action(str){if(go.textContent!==str)go.textContent=str},
@@ -89,7 +89,7 @@ const Arcade = {
   },
   upgradeBar(a,items,y,h){
     const w=W/(items.length+1)
-    rect(0,y,W,h,'#101529')
+    rect(0,y,W,h,'#101529ca')
     items.forEach((b,i)=>{
       const x=i*w+3,wide=w-6,ok=!b.full&&a.money>=b.cost
       rounded(x,y+4,wide,h-7,ok?'#0e6b5a':'#292942',8)

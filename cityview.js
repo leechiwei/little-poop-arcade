@@ -259,7 +259,7 @@ const CityView=(()=>{
  layout(location=3) in vec4 angles;
  layout(location=4) in vec4 flags;
  uniform vec4 cam;
- uniform vec3 zoom;
+ uniform vec4 zoom;
  uniform vec2 stretch;
  out vec3 rgb;
  out vec3 world;
@@ -279,7 +279,7 @@ const CityView=(()=>{
   float zz=q.x*cam.w+q.y*cam.z;
   float base=dot(transform.xz-cam.xy,cam.wz);
   zz+=stretch.x*mix(base,zz,stretch.y);
-  gl_Position=vec4(xx*zoom.x,(world.y*${sp}-zz*${cp})*zoom.y+zoom.z,-(zz*${sp}+world.y*${cp})*.008,1.);
+  gl_Position=vec4(xx*zoom.x+zoom.w,(world.y*${sp}-zz*${cp})*zoom.y+zoom.z,-(zz*${sp}+world.y*${cp})*.008,1.);
   rgb=mix(tint*(1./255.)*angles.w,vec3(1.,1.,.85),flags.y);
   fade=flags.x;
  }`
@@ -395,9 +395,12 @@ const CityView=(()=>{
    if(o.eaten)continue
    let model=models.get(o.type)
    let [u,v]=project(a,o.x,o.z),e=a.zoom*o.size*1.33
-   if(v+e<0||v-e-model.high*a.zoom*o.scale>H||u+e<0||u-e>W)continue
+   if(v+e<-bleed.top||v-e-model.high*a.zoom*o.scale>H+bleed.bottom||u+e<-bleed.left||u-e>W+bleed.right)continue
    let x=o.x,z=o.z,y=.065,scale=o.scale,turn=o.turn,tilt=0,ang=0,f=1
-   if(o.type==='coin'){
+   if(o.seal){
+    y+=.37+.19*Math.sin(o.key+a.clock*2.5)
+    turn=.81*Math.sin(a.clock*2)
+   }else if(o.type==='coin'){
     y+=.07+.09*Math.sin(o.key+a.clock*3.5)
     tilt=.4*Math.sin(o.key+a.clock*2.7)
     turn=a.clock*1.55
@@ -422,7 +425,7 @@ const CityView=(()=>{
    const model=models.get(type)
    if(!model)throw Error('No model: '+type)
    let [u,v]=project(a,x,z,y),e=(model.bounds+Math.abs(tilt)*model.high)*scale*a.zoom
-   if(v+e-model.low*scale*a.zoom<0||v-e-model.high*a.zoom*scale>H||u+e<0||u-e>W)return
+   if(v+e-model.low*scale*a.zoom<-bleed.top||v-e-model.high*a.zoom*scale>H+bleed.bottom||u+e<-bleed.left||u-e>W+bleed.right)return
    draw.push({o:{type,size},x,z,y,scale,turn,tilt,ang,glint,fade,light,depth:x*sy+z*cy+y*.24})
   }
   return {add,finish(){render(a,ground,draw,background)}}
@@ -432,14 +435,14 @@ const CityView=(()=>{
   if(!ground){ground=terrain(a);list=visible(a)}
   if(soft){software(a,ground,list);return}
   if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
-  c.clearRect(0,0,W,H)
+  c.clearRect(-bleed.left,-bleed.top,bleed.w,bleed.h)
   gl.viewport(0,0,layer.width,layer.height)
   gl.clearColor(...(background||[.087,.756,.85]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform4f(locations.cam,a.camX,a.camZ,cy,sy)
-  gl.uniform3f(locations.zoom,2*a.zoom/W,2*a.zoom/H,1-2*a.center/H)
+  gl.uniform4f(locations.zoom,2*a.zoom/bleed.w,2*a.zoom/bleed.h,1-2*(a.center+bleed.top)/bleed.h,(bleed.left-bleed.right)/bleed.w)
   gl.uniform4f(locations.hole,a.px,a.pz,a.radius||.00001,a.power>0?1:0)
   const [fx,fy]=project(a,a.px,a.pz)
-  gl.uniform3f(locations.focus,fx*layer.width/W,(H-fy)*layer.height/H,Math.max(1,(a.focus||a.radius||1)*a.zoom*layer.width/W))
+  gl.uniform3f(locations.focus,(fx+bleed.left)*layer.width/bleed.w,(bleed.h-fy-bleed.top)*layer.height/bleed.h,Math.max(1,(a.focus||a.radius||1)*a.zoom*layer.width/bleed.w))
   gl.uniform1f(locations.time,a.clock%180)
   gl.uniform2f(locations.stretch,(a.stretch||1)-1,1)
   gl.uniform1i(locations.mode,1)
@@ -494,7 +497,7 @@ const CityView=(()=>{
  }
  function software(a,ground,list){
   const z=a.zoom
-  rect(0,0,W,H,'#20cada')
+  rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#20cada')
   let [cx,cz]=project(a,0,0)
   if(!stamps.has(ground)){
    for(let [name,entry] of stamps)if(entry.terrain)stamps.delete(name)

@@ -156,9 +156,9 @@ function shoot(dt){
  function pad(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
  function gradient(y,h,a,b){let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
  function txt(str,x,y,size,col='#fff',outline='#162945'){c.textAlign='center';c.textBaseline='middle';c.font='1000 '+size+'px system-ui,sans-serif';c.lineJoin='round';c.strokeStyle=outline;c.lineWidth=size*.19;c.strokeText(str,x,y);c.fillStyle=col;c.fillText(str,x,y)}
- rect(0,0,W,sky+2,gradient(0,sky,'#49b6ff','#e7fcff'))
+ rect(-bleed.left,-bleed.top,bleed.w,sky+2+bleed.top,gradient(-bleed.top,sky+bleed.top,'#49b6ff','#e7fcff'))
  for(let i=0;i<6;i++){let x=W*(i*.2-.05),y=sky*(.55+.15*Math.cos(i*3));oval(x,y,35,6,'#ffffffba');oval(x+7,y-4,14,7,'#ffffffba')}
- rect(0,sky,W,H,gradient(sky,H,'#23b4de','#14ebd4'))
+ rect(-bleed.left,sky,bleed.w,bleed.h,gradient(sky,H,'#23b4de','#14ebd4'))
  for(let i=0;i<17;i++){
  let x=W*i/16,y=sky+Math.sin(i)*6
  poly('#5aa6c2',[x-50,sky+3],[x-10,y-14],[x+10,y-11],[x+41,sky+3])

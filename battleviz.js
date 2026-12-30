@@ -370,7 +370,7 @@ const BattleView=(()=>{
 
  function top(a,v){
   let h=v.top,y=h*.493,size=Math.min((W-36)/21.8,14.8)
-  rect(0,0,W,h,'#12182e')
+  rounded(0,0,W,h,'#12182edb',8)
   sprite(c,8,47,y+7,2)
   A.text(A.fmt(a.money),57,y,size,'#ffdc63','left')
   A.text('♥ '+a.hp+(a.route?'':'/'+a.maxHp),37+.355*(W-37),y,size,'#ff969b')
@@ -416,7 +416,7 @@ const BattleView=(()=>{
  }
  function shop(a,v){
   let y=v.bottom,w=W/3,h=H-y
-  rect(0,y,W,h,'#101529')
+  rounded(0,y,W,h,'#101529d0',9)
   for(let i=0;i<3;i++){
    const [name,desc,color,cost]=G.cats[i]
    let val=a.route?cost:G.cost(a,i)

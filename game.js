@@ -36,10 +36,22 @@ for(let i=0;i<34;i++){let x=rand()*W,y=rand()*H*.45;R(x,y,2,2,'#ffffffaa');if(i%
 for(let i=0;i<3;i++)for(let x=0;x<W;x+=3){let y=H*(.55+i*.126)+Math.sin(x*.026+i*4)*24+Math.cos(x*.048+i)*9;y=Math.floor(y/3)*3;R(x,y,3,H-y,['#73c6df','#4ca7c2','#357fa2'][i]);if(i<2)R(x,y,3,6,['#9ddbdc','#63c3c5'][i]);if(i&&rand()<.3)for(let j=0;j<5;j++)R(x-j*2,y-19+j*5,j*4+3,6,i==1?'#4ca7c2':'#357fa2')}
 for(let i=0;i<2;i++)for(let x=0;x<W;x+=8){let y=H*(.88+i*.09)-rand()*26;for(let j=0;j<10;j++)R(x-j*2,y+j*4,j*4+4,H,i?'#20395e':'#255275')}
 bg=a}
-function resize(){let r=cv.getBoundingClientRect();H=cv.height=Math.round(r.height/1.14);W=cv.width=Math.round(r.width/1.14);if(id>=6){cv.width=W*2;cv.height=H*2;c.scale(2,2);cv.style.imageRendering="auto"}else cv.style.imageRendering="pixelated";base=Math.round(H*.68);landscape()
-if(s)PlayScreen.arrange()}
+function resize(){
+ Object.assign(bleed,PlayScreen.measure())
+ W=bleed.width;H=bleed.height
+ let scale=id>=6?2:1
+ cv.width=bleed.w*scale;cv.height=bleed.h*scale
+ c.scale(scale,scale);c.translate(bleed.left,bleed.top)
+ cv.style.imageRendering=id>=6?'auto':'pixelated'
+ base=Math.round(H*.68)
+ if(id<6)landscape()
+ if(s)PlayScreen.arrange()
+}
 resize();window.addEventListener('resize',resize)
-if(window.ResizeObserver)new ResizeObserver(()=>{let r=cv.getBoundingClientRect();if(Math.round(r.height/1.14)!==H||Math.round(r.width/1.14)!==W)resize()}).observe(cv)
+if(window.ResizeObserver){
+ let watch=new ResizeObserver(()=>{if(PlayScreen.changed())resize()})
+ watch.observe(cv);watch.observe($('#safe'))
+}
 PlayScreen.install()
 function cliff(x,y,w){
 rect(x,y,w,H,'#302043');for(let i=0;i<w-5;i+=12)for(let j=16;j<H-y;j+=12)rect(x+i+3,y+j,Math.min(w-i-5,12),12,['#844238','#a35139','#663646','#93473e'][Math.abs(Math.floor(Math.sin(i*88+j)*35))%4])
@@ -121,7 +133,7 @@ $('#grid').onclick=()=>{
 if(readIdle(8).lv?.[2]||readIdle(8).queue?.length){id=8;S[8]=fresh(readIdle(8).stage||1)}
 linkedGame();window.addEventListener('hashchange',linkedGame)
 function zone(x,y,w,h,fn){zones.push({x,y,w,h,fn})}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let [x,y]=Arcade.point(e)
 if(games.has(id)){if(!Arcade.checkZone(x,y))games.get(id).down?.(s,e,x,y);return}
 if(s.end||id===0||id===5||s.pause)return start()
 if(id>=10&&y<shopTop()){s.drag=true;growthTouch(x,y);return}
@@ -130,7 +142,7 @@ if(id===8){woodDown(e,x,y);return}
 if(id===6){if(!s.run)start();s.drag=true;aim(x);return}
 zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
 function aim(x){s.target=Math.max(-.69,Math.min(.69,(x-W/2)/Math.min(W*.45,H*.73)))}
-cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id>=10&&s.drag){let r=cv.getBoundingClientRect();growthTouch((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){let r=cv.getBoundingClientRect();aim((e.clientX-r.left)*W/r.width)}}
+cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id>=10&&s.drag){growthTouch(...Arcade.point(e),true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){aim(Arcade.point(e)[0])}}
 cv.onpointerup=e=>{if(games.has(id))return games.get(id).up?.(s,e,...Arcade.point(e));if(id===8)woodUp(e);s.drag=false;release()}
 cv.onlostpointercapture=e=>{if(games.has(id))return games.get(id).cancel?.(s,e);if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
 window.addEventListener('pagehide',()=>{if(games.has(id))Arcade.stop();else if(id>=10)saveGrowth();if(id===8)saveIdle()})
@@ -194,7 +206,7 @@ function stack(dt){let h=H*.061,y=H*.92
 if(!s.end){s.x+=dt*s.dir*(.42+s.blocks.length*.055+s.n*.035);if(s.x<0||s.x+s.w>1){s.dir*=-1;s.x=Math.max(0,Math.min(1-s.w,s.x))}}
 function block(x,w,i){box(x*W,y-h*i,Math.max(7,w*W),h+1,['#fc6f71','#ffc63d','#56e8b3','#9370ff'][i%4])}
 s.blocks.forEach(([x,w],i)=>block(x,w,i));block(s.x,s.w,s.blocks.length);label((s.blocks.length-1)+' / '+Math.min(10,4+s.n),W/2,H*.11,22)}
-function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])backgroundMill(dt);if(Arcade.pauseOpen())dt=0;t=now/1000;zones=[];if(games.has(id)){Arcade.frame(dt);requestAnimationFrame(frame);return}c.drawImage(bg,0,0);if(id)rect(0,0,W,H,'#17194336');[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
+function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])backgroundMill(dt);if(Arcade.pauseOpen())dt=0;t=now/1000;zones=[];if(games.has(id)){Arcade.frame(dt);requestAnimationFrame(frame);return}if(id<6){c.drawImage(bg,-bleed.left,-bleed.top,bleed.w,bleed.h);if(id)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#17194336')}else if(id>=10)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,['#302033','#101235','#82b949'][id-10]);[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
 if(s.end||s.hint>t){let w=Math.min(284,W*.9);box((W-w)/2,H/2-39,w,78,'#25223fee','#afa0ff');label(s.end?s.msg:actions[id],W/2,H/2-10,18,s.end<0?'#ff90a4':'#ffdf65');label(s.end?'點畫面'+(s.end>0?'進下一關':'再試一次'):'直接點遊戲畫面',W/2,H/2+16,14)}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
