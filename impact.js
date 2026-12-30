@@ -104,7 +104,7 @@ const Impact=(()=>{
     disk(x,y,r*(.3+.27*k),'#fffaab')
    }
    c.globalAlpha=Math.min(1,w*1.4)
-   c.beginPath();c.ellipse(x,y,Math.max(1,r),Math.max(1,r*V.cp),0,0,tau)
+   c.beginPath();c.ellipse(x,y,Math.max(1,r),Math.max(1,r*V.cp*(view.stretch||1)),0,0,tau)
    c.strokeStyle=b.color;c.lineWidth=Math.max(.5,b.width*w);c.stroke()
    c.globalAlpha=1
   }

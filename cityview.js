@@ -260,6 +260,7 @@ const CityView=(()=>{
  layout(location=4) in vec4 flags;
  uniform vec4 cam;
  uniform vec3 zoom;
+ uniform vec2 stretch;
  out vec3 rgb;
  out vec3 world;
  out float fade;
@@ -276,6 +277,8 @@ const CityView=(()=>{
   vec2 q=world.xz-cam.xy;
   float xx=q.x*cam.z-q.y*cam.w;
   float zz=q.x*cam.w+q.y*cam.z;
+  float base=dot(transform.xz-cam.xy,cam.wz);
+  zz+=stretch.x*mix(base,zz,stretch.y);
   gl_Position=vec4(xx*zoom.x,(world.y*${sp}-zz*${cp})*zoom.y+zoom.z,-(zz*${sp}+world.y*${cp})*.008,1.);
   rgb=mix(tint*(1./255.)*angles.w,vec3(1.,1.,.85),flags.y);
   fade=flags.x;
@@ -340,7 +343,7 @@ const CityView=(()=>{
    if(!gl)throw Error('WebGL2 unavailable')
    program=programFor(gl);gl.useProgram(program)
    locations={}
-   for(let key of ['cam','zoom','hole','time','mode','focus'])locations[key]=gl.getUniformLocation(program,key)
+   for(let key of ['cam','zoom','hole','time','mode','focus','stretch'])locations[key]=gl.getUniformLocation(program,key)
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
    instanceBuffer=gl.createBuffer()
    layer.addEventListener('webglcontextlost',()=>{soft=true;layer.hidden=true})
@@ -380,10 +383,10 @@ const CityView=(()=>{
  }
  function project(a,x,z,y=0){
   const u=x-a.camX,v=z-a.camZ
-  return [W/2+a.zoom*(u*cy-v*sy),a.center+a.zoom*(cp*(u*sy+v*cy)-sp*y)]
+  return [W/2+a.zoom*(u*cy-v*sy),a.center+a.zoom*(cp*(u*sy+v*cy)*(a.stretch||1)-sp*y)]
  }
  function pointer(a,dx,dy){
-  let u=dx/a.zoom,v=dy/a.zoom/cp
+  let u=dx/a.zoom,v=dy/a.zoom/cp/(a.stretch||1)
   return [u*cy+v*sy,-u*sy+v*cy]
  }
  function visible(a){
@@ -438,8 +441,10 @@ const CityView=(()=>{
   const [fx,fy]=project(a,a.px,a.pz)
   gl.uniform3f(locations.focus,fx*layer.width/W,(H-fy)*layer.height/H,Math.max(1,(a.focus||a.radius||1)*a.zoom*layer.width/W))
   gl.uniform1f(locations.time,a.clock%180)
+  gl.uniform2f(locations.stretch,(a.stretch||1)-1,1)
   gl.uniform1i(locations.mode,1)
   drawBatch(ground,[0,0,0,1,0,0,0,1,1,0,0,0])
+  gl.uniform2f(locations.stretch,(a.stretch||1)-1,0)
   const batches=new Map(),shadows=[]
   if(!models.has('shade'))build('shade',({disk})=>disk(0,0,0,1,'#142946',13))
   for(const a of list){
@@ -500,7 +505,8 @@ const CityView=(()=>{
    stamps.set(ground,{tile,px,terrain:true})
   }
   let m=stamps.get(ground),w=m.tile.width*z/m.px
-  c.drawImage(m.tile,cx-w/2,cz-w/2,w,w)
+  const hh=w*(a.stretch||1)
+  c.drawImage(m.tile,cx-w/2,cz-hh/2,w,hh)
   let [u,v]=project(a,a.px,a.pz)
   if(a.radius>0){
    let r=a.radius*z

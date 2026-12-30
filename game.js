@@ -36,7 +36,7 @@ for(let i=0;i<34;i++){let x=rand()*W,y=rand()*H*.45;R(x,y,2,2,'#ffffffaa');if(i%
 for(let i=0;i<3;i++)for(let x=0;x<W;x+=3){let y=H*(.55+i*.126)+Math.sin(x*.026+i*4)*24+Math.cos(x*.048+i)*9;y=Math.floor(y/3)*3;R(x,y,3,H-y,['#73c6df','#4ca7c2','#357fa2'][i]);if(i<2)R(x,y,3,6,['#9ddbdc','#63c3c5'][i]);if(i&&rand()<.3)for(let j=0;j<5;j++)R(x-j*2,y-19+j*5,j*4+3,6,i==1?'#4ca7c2':'#357fa2')}
 for(let i=0;i<2;i++)for(let x=0;x<W;x+=8){let y=H*(.88+i*.09)-rand()*26;for(let j=0;j<10;j++)R(x-j*2,y+j*4,j*4+4,H,i?'#20395e':'#255275')}
 bg=a}
-function resize(){let r=cv.getBoundingClientRect();H=cv.height=Math.round(r.height/1.14);W=cv.width=Math.round(r.width/1.14);if(id===6||id>=8){cv.width=W*2;cv.height=H*2;c.scale(2,2);cv.style.imageRendering="auto"}else cv.style.imageRendering="pixelated";base=Math.round(H*.68);landscape()
+function resize(){let r=cv.getBoundingClientRect();H=cv.height=Math.round(r.height/1.14);W=cv.width=Math.round(r.width/1.14);if(id>=6){cv.width=W*2;cv.height=H*2;c.scale(2,2);cv.style.imageRendering="auto"}else cv.style.imageRendering="pixelated";base=Math.round(H*.68);landscape()
 let a=$('#stars');a.width=innerWidth;a.height=innerHeight;let g=a.getContext('2d');for(let i=0;i<a.width*a.height/5700;i++){let x=Math.random()*a.width,y=Math.random()*a.height;rect(x,y,2,2,'#7978ac99',g);if(i%9==0){rect(x-3,y,8,2,'#544e86',g);rect(x,y-3,2,8,'#544e86',g)}}}
 resize();window.addEventListener('resize',resize)
 if(window.ResizeObserver)new ResizeObserver(()=>{let r=cv.getBoundingClientRect();if(Math.round(r.height/1.14)!==H||Math.round(r.width/1.14)!==W)resize()}).observe(cv)
@@ -78,15 +78,15 @@ if(id===6)setupRun(z)
 if(games.has(id))return games.get(id).init()
 if(id>=10)initGrowth(z)
 else if(id>=8)initIdle(z)
-if(id===7)Object.assign(z,{money:n>=7?180:120,hp:5,wave:0,towers:Array(6).fill(0),cd:Array(6).fill(0),mobs:[],beams:[],clock:0})
+if(id===7||id===9)Siege.init(z)
 return z}
 function update(){
 $('#tag').textContent='LV.'+String(s.n).padStart(2,'0');$('#title').textContent=names[id];$('#best').replaceChildren();icon($('#best'),7,23);$('#best').append('最高 '+records[id]+' 關')
 if(games.has(id)){Arcade.refresh(s);go.classList.remove('down');return}
-go.textContent=id>=10?growthLabel():s.end?(s.end>0?'下一關':'再試一次'):id===8?'升級與開拓':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
+go.textContent=s.pick&&!s.pause?'選擇上方一項進化':id>=10?growthLabel():s.end?(s.end>0?'下一關':'再試一次'):id===8?'升級與開拓':id==3&&s.history.length?'復原上一步':id>=6?s.run?'暫停':s.pause?'繼續遊戲':id===7?'開始第 '+(s.wave+1)+' 波':actions[id]:actions[id];go.classList.remove('down')
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id>=9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
-function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===8){CityView.exit();saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===8)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
+function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9)CityView.exit();if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===7||i===8||i===9)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
 ;[...games.keys(),8,10,11,12,6,9,7,0,1,2,3,4,5].forEach(i=>{let name=names[i],b=document.createElement('button');icon(b,badge(i),48);b.dataset.game=i;b.append(name);nav.append(b);b.onclick=()=>{select(i);setGameLink(i);tone(490);b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}})
 
 function restart(n){s=S[id]=fresh(n);update()}
@@ -97,9 +97,10 @@ function jumpGoal(){return .59+.22*((s.n*7+1)%11)/10}
 function width(){return Math.max(.135,.26-s.n*.012)}
 function start(){if(games.has(id))return games.get(id).activate(s);if(id>=10)return superPower();if(s.end){if(s.end>0)restart(s.n+1);else $('#reset').click();return}
 if(id===8){woodMenu();return}
+if(id===7||id===9){if(s.pick&&!s.pause)return;Siege.begin(s);return}
 if(id>=6){
  if(s.run){s.run=false;s.pause=true}
- else{if(id===7&&!s.pause){if(!s.towers.some(Boolean)){s.note='先點 ＋ 蓋一座塔';s.until=t+1.3;return} s.wave++;s.left=6+s.wave*2;s.timer=0}
+ else{
  s.run=true;s.pause=false;tone(480)}
  update();return}
 if(id===0&&!s.air){s.hold=true;s.charge=0;s.dir=1;go.classList.add('down');tone(300)}
@@ -137,6 +138,7 @@ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let r=cv.getBoundingClien
 if(games.has(id)){if(!Arcade.checkZone(x,y))games.get(id).down?.(s,e,x,y);return}
 if(s.end||id===0||id===5||s.pause)return start()
 if(id>=10&&y<shopTop()){s.drag=true;growthTouch(x,y);return}
+if(id===7||id===9)return BattleView.touch(s,x,y)
 if(id===8){woodDown(e,x,y);return}
 if(id===6){if(!s.run)start();s.drag=true;aim(x);return}
 zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
@@ -209,66 +211,3 @@ function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])
 if(s.end||s.hint>t){let w=Math.min(284,W*.9);box((W-w)/2,H/2-39,w,78,'#25223fee','#afa0ff');label(s.end?s.msg:actions[id],W/2,H/2-10,18,s.end<0?'#ff90a4':'#ffdf65');label(s.end?'點畫面'+(s.end>0?'進下一關':'再試一次'):'直接點遊戲畫面',W/2,H/2+16,14)}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
-
-
-function defend(dt){
- let d=s.run&&!s.end?dt:0
- let road=[[0,.22],[.84,.22],[.84,.5],[.16,.5],[.16,.8],[.95,.8]]
- let pads=[[.17,.36],[.42,.36],[.67,.36],[.33,.65],[.58,.65],[.83,.65]]
- function xy(p){let j=Math.min(4,Math.floor(p)),a=road[j],b=road[j+1];return [W*(a[0]+(p-j)*(b[0]-a[0])),H*(a[1]+(p-j)*(b[1]-a[1]))]}
- let size=Math.min(53,W*.17,H*.175)
- rect(0,0,W,H,'#32865c')
- for(let i=0;i<95;i++){let x=(i*79)%W,y=(i*47)%H;rect(x,y,6,4,'#50a467');rect(x+4,y-3,3,5,'#226943')}
- for(let a of [5,0])for(let j=0;j<5;j++){
- let [x,y]=xy(j),[u,v]=xy(j+1),r=size*.36+a
- rect(Math.min(x,u)-r,Math.min(y,v)-r,Math.abs(u-x)+2*r,Math.abs(v-y)+2*r,a?'#654531':'#dca15a')
- }
- for(let q=.03;q<5;q+=.09){let [x,y]=xy(q);rect(x-2,y,5,4,'#f2bd76')}
- sprite(c,11,W*.93,H*.8+size*.46,Math.max(2,Math.floor(size/12)))
- if(d){
- s.clock+=d;s.timer-=d
- if(s.left&&s.timer<=0){
- let boss=s.left===1&&s.wave===3
- let hp=Math.round((4+3*s.wave)*(1+.04*Math.min(s.n-1,8))*(boss?4.5:1))
- s.mobs.push({p:0,hp,max:hp,boss});s.left--;s.timer=.97-s.wave*.09
- }
- for(let a of s.mobs){
- let j=Math.floor(a.p);a.p+=d*(.25+.025*s.wave)*(j%2?2.4:1)*(a.boss?.72:1)
- if(a.p>=5){s.hp=Math.max(0,s.hp-(a.boss?5:1));a.hp=0;tone(105);if(!s.hp){finish(false,'城堡失守！');break}}
- }
- if(!s.end)pads.forEach(([x,y],i)=>{
- let lv=s.towers[i];s.cd[i]-=d
- if(!lv||s.cd[i]>0)return
- let target=s.mobs.filter(a=>{let [u,v]=xy(a.p);return a.hp>0&&Math.hypot((u/W-x)*1.08,v/H-y)<.264+lv*.022}).sort((a,b)=>b.p-a.p)[0]
- if(!target)return
- s.cd[i]=.48-.055*lv;target.hp-=lv
- s.beams.push({x,y,p:target.p,life:.12})
- if(target.hp<=0){s.money+=22;tone(555,.045)}
- })
- s.mobs=s.mobs.filter(a=>a.hp>0)
- s.beams=s.beams.filter(b=>(b.life-=d)>0)
- if(!s.left&&!s.mobs.length&&!s.end){s.run=false;s.money+=50;if(s.wave===3)finish(true,'城堡守住了！');else update()}
- }
- for(let a of s.mobs){let [x,y]=xy(a.p);sprite(c,9,x,y+8,a.boss?4:2);rect(x-14,y-17,28,5,'#352136');rect(x-14,y-17,28*a.hp/a.max,5,'#ff525b')}
- for(let b of s.beams){let [x,y]=xy(b.p);c.strokeStyle='#fff286';c.lineWidth=4;c.beginPath();c.moveTo(b.x*W,b.y*H);c.lineTo(x,y);c.stroke()}
- pads.forEach(([u,v],i)=>{
- let x=u*W,y=v*H,lv=s.towers[i],cost=[60,80,110][lv]
- box(x-size/2,y-size/2,size,size,lv?'#294974':s.money>=60?'#196452':'#455967',lv?'#f7dc76':'#acffca')
- if(lv){sprite(c,11,x,y+size*.22,Math.max(1,Math.floor(size/15)));label('★'.repeat(lv),x,y+size*.31,12,'#ffcf38')}
- else label('+',x,y-1,25)
- let hit=Math.max(40,size)
- zone(x-hit/2,y-hit/2,hit,hit,()=>{
- if(s.pause||s.end)return
- s.until=t+1.2
- if(!cost){s.note='已達最高等級';return}
- if(s.money<cost){s.note='還差 '+(cost-s.money)+' 金幣';tone(130);return}
- s.money-=cost;s.towers[i]++;tone(710);s.note=lv?'火力升級！':'建造完成！'
- })
- })
- rect(0,0,W,31,'#17243b');label('♥ '+s.hp,W*.15,16,17,'#ff818b');label('第 '+(s.wave||1)+'/3 波',W*.49,16,15);sprite(c,8,W*.78,22,2);label(s.money,W*.88,16,16,'#ffda53')
- rect(0,H-26,W,26,'#17243b');label(s.until>t?s.note:'點 ＋ 建塔 60  ·  點塔升級 80 / 110',W/2,H-13,Math.min(14,W/20),'#ffe89e')
-}
-
-
-
-
