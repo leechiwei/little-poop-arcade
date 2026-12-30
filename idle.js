@@ -5,6 +5,7 @@ function readIdle(i){
 }
 function saveIdle(won=false){
  let v={money:s.money,lv:s.lv.slice(),stage:s.n+(won?1:0)}
+ if(id===8)s.woodDirty=false
  if(id===8)Object.assign(v,millSnapshot(),Frontier.snapshot(s),{burstCd:s.burstCd||0,rush:s.rush||0,logs:s.logs,sold:s.sold,value:s.value,lands:s.lands,area:s.area})
  idleCache[id]=v
  try{localStorage.setItem('tinyIdle'+id,JSON.stringify(v))}catch{}
@@ -17,7 +18,7 @@ function initIdle(a){
 }
 function resetIdle(){
  if(s.end===1){restart(s.n+1);return}
- if(id===8){travel(s.area);return}
+ if(id===8){if(s.boat)Harbor.leave(s);travel(s.area);return}
  restart(s.n)
 }
 function notice(msg){s.note=msg;s.until=t+1.1}

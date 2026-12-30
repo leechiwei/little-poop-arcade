@@ -1,8 +1,8 @@
 const ForestMenu=(()=>{
  const D=Frontier,A=Arcade,fmt=A.fmt
- const sections=[['atlas','地圖'],['camp','經營'],['factory','加工'],['map','開拓'],['lab','研究']]
+ const sections=[['voyage','救援'],['atlas','地圖'],['camp','經營'],['factory','加工'],['map','開拓'],['lab','研究']]
  function paintMap(canvas,a){
-  const scale=11
+  const scale=18
   canvas.width=D.TX*2*scale;canvas.height=D.TZ*2*scale
   const g=canvas.getContext('2d'),px=x=>(x+D.TX)*scale,py=y=>(y+D.TZ)*scale
   g.fillStyle='#29b6cb';g.fillRect(0,0,canvas.width,canvas.height)
@@ -14,7 +14,7 @@ const ForestMenu=(()=>{
   const trail=(x1,z1,x2,z2)=>{
    g.beginPath();g.moveTo(px(x1),py(z1));g.lineTo(px(x2),py(z2));g.stroke()
   }
-  trail(-27,0,27,0)
+  trail(-D.TX,0,D.TX,0)
   for(let p of a.outposts){trail(p.x,0,p.x,p.y);trail(p.x,p.y,p.x+(p.x>0?2:-2),p.y)}
   for(let p of a.ponds)oval(p.x,p.y,p.rx,p.ry,'#2faeca')
   for(let o of a.trees)if(o.hp&&o.giant==null)oval(o.x,o.y,.45,.45,o.rare?'#ffec4c':islands[a.area].shade)
@@ -29,8 +29,8 @@ const ForestMenu=(()=>{
   for(let p of a.treasure)if(!a.reg.chests[p.i])tag(p,'寶箱','#c06c09',0,17)
   for(let b of a.bosses)tag(b,b.hp?'巨樹':'已砍',b.hp?'#a02e58':'#526a59',0,19)
   tag(D.home,'主營地','#302356',-18)
-  tag({x:25,y:0},a.area+1<a.lands?'東橋':'開拓','#484580')
-  if(a.area)tag({x:-25,y:0},'西橋','#484580')
+  tag({x:D.TX-1.6,y:0},a.area+1<a.lands?'東橋':'開拓','#484580')
+  if(a.area)tag({x:1.6-D.TX,y:0},'西橋','#484580')
   oval(a.px,a.py,1.07,1.07,'#1d2146');oval(a.px,a.py,.91,.91,'#ffffff');oval(a.px,a.py,.65,.65,'#2879fd')
   for(let w of a.crew)oval(w.x,w.y,.32,.32,'#0f7ab9')
  }
@@ -57,7 +57,8 @@ const ForestMenu=(()=>{
    if(!cb)b.disabled=true
    return {b,span,text,em}
   }
-  function buy(label,desc,cost,cb,currency='money',action=''){
+  function buy(label,desc,cost,cb,currency='money',action='',full=false){
+   if(full){offer(label,'已完成升級','完成',null);return}
    let txt=currency==='hearts'?' 樹心':' 金',can=a[currency]>=cost
    let ui=offer(label,desc,action||fmt(cost)+txt,()=>{
     if(a[currency]<cost){
@@ -81,16 +82,17 @@ const ForestMenu=(()=>{
    let pane=add('div','',el,'delta')
    add('p',head,pane);add('small',detail,pane)
   }
+  if(which==='voyage')Harbor.pane(a,{title,info,offer,small,dlg})
   if(which==='atlas'){
    let atlas=add('canvas','',el,'atlas')
    atlas.setAttribute('aria-label','林場地圖，點地點自動前往')
    paintMap(atlas,a)
    atlas.onclick=e=>{
     let b=atlas.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*2-1)*D.TX,y=((e.clientY-b.top)/b.height*2-1)*D.TZ
-    let points=[...a.outposts,...a.bosses.filter(p=>p.hp),...a.treasure.filter(p=>!a.reg.chests[p.i]),D.home,{x:26,y:0,gate:true,name:'東橋'}]
-    if(a.area)points.push({x:-26,y:0,gate:true,name:'西橋'})
+    let points=[...a.outposts,...a.bosses.filter(p=>p.hp),...a.treasure.filter(p=>!a.reg.chests[p.i]),D.home,{x:D.TX-1,y:0,gate:true,name:'東橋'}]
+    if(a.area)points.push({x:1-D.TX,y:0,gate:true,name:'西橋'})
     let near=points.map(p=>({p,d:Math.hypot(x-p.x,y-p.y)})).sort((u,v)=>u.d-v.d)[0]
-    if(near.d>3.24)return walk({x,y,name:'地圖標記'},.67)
+    if(near.d>1.96)return walk({x,y,name:'地圖標記'},.67)
     let p=near.p
     if(p.gate){
      if(p.x<0||a.area+1<a.lands){dlg.close();travel(a.area+Math.sign(p.x));return}
@@ -120,13 +122,13 @@ const ForestMenu=(()=>{
    info('訂單 '+a.n+'　'+fmt(a.sold)+' / '+fmt(a.goal)+' 金','完成後獲得 8 秒黃金斧，自己砍的木材售價翻倍，旋風斬立刻充滿。')
    let lv=a.lv
    let workers=lv[2]
-   buy('雇用伐木工 · 現有 '+workers+' 人','每人背 '+workerCap()+' 根，砍滿會送去加工或販賣',Math.ceil(54*1.44**workers),()=>{a.lv[2]++;a.crew.push(newLogger(workers))})
-   buy('斧頭 Lv.'+(lv[0]+1),'每斧 '+(1+lv[0])+' 根 → '+(2+lv[0])+' 根',Math.ceil(24*1.44**lv[0]),()=>a.lv[0]++)
-   buy('背包 Lv.'+(lv[1]+1),'容量 '+woodCap()+' → '+(woodCap()+8)+' 根',Math.ceil(30*1.44**lv[1]),()=>a.lv[1]++)
+   buy('雇用伐木工 · 現有 '+workers+' 人','每人背 '+workerCap()+' 根，砍滿會送去加工或販賣',Math.ceil(54*1.44**workers),()=>{a.lv[2]++;a.crew.push(newLogger(workers))},'money','',workers>=8)
+   buy('斧頭 Lv.'+(lv[0]+1),'每斧 '+(1+lv[0])+' 根 → '+(2+lv[0])+' 根',Math.ceil(24*1.44**lv[0]),()=>a.lv[0]++,'money','',lv[0]>=9)
+   buy('背包 Lv.'+(lv[1]+1),'容量 '+woodCap()+' → '+(woodCap()+8)+' 根',Math.ceil(30*1.44**lv[1]),()=>a.lv[1]++,'money','',lv[1]>=8)
    if(!a.mill)buy('建造加工廠','工人自動送貨，原木鋸成木板售價 ×2',75,()=>{a.mill=1;clearSite(a)})
    else offer('擴建加工廠 · '+a.mill+' 座鋸台','生產 '+woodGoods[a.recipe]+' · 售價 ×'+woodValue[a.recipe],'管理',()=>open('factory'),'arrive')
-   if(a.sprint<11)buy('跑鞋 Lv.'+(a.sprint+1),'加快你和工人的移動速度',Math.ceil(60*1.91**a.sprint),()=>a.sprint++)
-   if(a.truckLv<12)buy(a.truckLv?'貨車 Lv.'+a.truckLv:'購買運材車',a.truckLv?'載重 '+truckCap()+' → '+(truckCap()+12)+'，速度提高':'背包滿了自動來收貨，也會將成品送去賣',Math.ceil(330*1.83**a.truckLv),()=>{a.truckLv++;a.truck??=van()})
+   if(a.sprint<5)buy('跑鞋 Lv.'+(a.sprint+1),'加快你和工人的移動速度',Math.ceil(60*1.91**a.sprint),()=>a.sprint++)
+   if(a.truckLv<4)buy(a.truckLv?'貨車 Lv.'+a.truckLv:'購買運材車',a.truckLv?'載重 '+truckCap()+' → '+(truckCap()+12)+'，速度提高':'背包滿了自動來收貨，也會將成品送去賣',Math.ceil(330*1.83**a.truckLv),()=>{a.truckLv++;a.truck??=van()})
    if(a.truck)offer('叫車收貨','背包還沒滿也能叫車來收貨',a.logs?'叫車':'空背包',a.logs?()=>{a.callTruck=true;dlg.close();notice('貨車會來收貨')}:null)
    small('工人會在你玩其他小遊戲時繼續工作。離開網頁後暫停。')
   }
@@ -135,7 +137,7 @@ const ForestMenu=(()=>{
   if(which==='factory'){
    info('累計加工 '+fmt(a.crafts)+' 件　·　售出 '+fmt(a.hauled)+' 件',a.mill?'排隊及生產 '+batchCount(a.queue)+' 根，待運成品 '+batchCount(a.ready)+' 件。工廠滿載時，工人會直接賣原木。':'工人會自動送原木進廠，領取成品，送到商店賣出。')
    const fee=a.mill?Math.round(180*1.7**(a.mill-1)):75
-   buy(a.mill?'擴建工廠 Lv.'+a.mill:'建造加工廠',a.mill?'鋸台 '+a.mill+' → '+(a.mill+1)+' 座，加工更快':'原木鋸成木板，售價 ×2',fee,()=>{a.mill++;if(a.mill===1)clearSite(a)})
+   buy(a.mill?'擴建工廠 Lv.'+a.mill:'建造加工廠',a.mill?'鋸台 '+a.mill+' → '+(a.mill+1)+' 座，加工更快':'原木鋸成木板，售價 ×2',fee,()=>{a.mill++;if(a.mill===1)clearSite(a)},'money','',a.mill>=6)
    if(a.mill){
     title('選擇接下來要生產的貨物')
     for(let i=1;i<=3;i++){
@@ -154,8 +156,10 @@ const ForestMenu=(()=>{
   }
   if(which==='map'){
    let g=D.gate(a)
-   info('第 '+(a.sea+1)+' 群島　·　已開拓 '+a.lands+' / '+islands.length+' 座島','前往島嶼不會失去工人、木材或工廠。每座島都有自己的巨樹、寶箱和分站。')
-   if(a.lands<islands.length){
+   info('救援航線　·　已開通 '+Math.min(4,a.lands)+' / 4 座島',a.port>=6?'小貓都回家了！外島可以自由探索。':'救援只需到白樺灣。前往其他島嶼會保留工人、木材和工廠。')
+   if(a.lands>=4&&a.port<6&&a.lands!==islands.length){
+    offer('準備救援渡船','前四座島就能救回小橘一家。','查看',()=>open('voyage'),'ready')
+   }else if(a.lands<islands.length){
     if(g.ok)buy('修橋到'+g.title,'該島木材售價 ×'+islands[g.k].rate, g.bill,()=>{a.lands++;dlg.close();D.change(a,g.k)})
     else offer('開拓'+g.title,islands[g.k-1].name+'　'+g.tasks,'前往',()=>{
      if(a.area!==g.k-1)D.change(a,g.k-1)
@@ -175,6 +179,7 @@ const ForestMenu=(()=>{
    }
    title('島嶼航線')
    islands.forEach((o,k)=>{
+    if(a.port<6&&k>=Math.max(a.lands,4))return
     if(k<a.lands){
      let head=o.name+'　×'+o.rate,details='巨樹 '+D.clearCount(a,k)+'/4 · 分站 '+D.region(a,k).stands.filter(Boolean).length+'/4'
      offer(head,details,k===a.area?'探索地圖':'前往',()=>{
@@ -194,7 +199,7 @@ const ForestMenu=(()=>{
    ]
    for(let i=0;i<3;i++){
     let cost=Math.ceil(2+1.58*a.research[i]+.36*a.research[i]**2)
-    buy(['旋風斬','工人訓練','木材貿易'][i]+' Lv.'+a.research[i],descriptions[i],cost,()=>a.research[i]++,'hearts')
+    buy(['旋風斬','工人訓練','木材貿易'][i]+' Lv.'+a.research[i],descriptions[i],cost,()=>a.research[i]++,'hearts','',a.research[i]>=4)
    }
    title('探索紀錄')
    small('砍倒巨樹 '+a.felt+' 棵 · 遠航 '+a.sea+' 次')

@@ -21,7 +21,7 @@ function sprite(ctx,i,x,y,u){let rows=sprites[i].split('/');rows.forEach((r,j)=>
 function icon(el,i,n){let a=document.createElement('canvas');a.width=a.height=16;a.style.width=n+'px';sprite(a.getContext('2d'),i,8,15,1);let img=document.createElement('img');img.width=img.height=n;img.alt='';img.src=a.toDataURL();el.append(img)}
 icon($('#logo'),6,42);icon($('#cup'),7,30)
 Speaker.install()
-let id=0,S=[],s,W,H,t=0,base,bg,records=[0,0,0,0,0,0]
+let covered=false,id=0,S=[],s,W,H,t=0,base,bg,records=[0,0,0,0,0,0]
 try{records=JSON.parse(localStorage.poopBest)}catch{}
 records=names.map((_,i)=>Number(records?.[i])||0)
 function rect(x,y,w,h,col,ctx=c){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
@@ -37,6 +37,7 @@ for(let i=0;i<3;i++)for(let x=0;x<W;x+=3){let y=H*(.55+i*.126)+Math.sin(x*.026+i
 for(let i=0;i<2;i++)for(let x=0;x<W;x+=8){let y=H*(.88+i*.09)-rand()*26;for(let j=0;j<10;j++)R(x-j*2,y+j*4,j*4+4,H,i?'#20395e':'#255275')}
 bg=a}
 function resize(){
+ if(s)covered=false
  Object.assign(bleed,PlayScreen.measure())
  W=bleed.width;H=bleed.height
  let scale=id>=6?2:1
@@ -84,7 +85,7 @@ go.textContent=s.pick&&!s.pause?'選擇上方一項進化':id>=10?growthLabel():
 PlayScreen.arrange()
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id>=9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
-function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9)CityView.exit();if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(i>=8?readIdle(i).stage||1:1);Arcade.enter(s);if(i===7||i===8||i===9)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
+function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9)CityView.exit();if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(Stories.start(i));Stories.enter(i);Arcade.enter(s);if(i===7||i===8||i===9)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
 ;[...games.keys(),8,10,11,12,6,9,7,0,1,2,3,4,5].forEach(i=>{let name=names[i],b=document.createElement('button');icon(b,badge(i),48);b.dataset.game=i;b.append(name);nav.append(b);b.onclick=()=>{select(i);setGameLink(i);tone(490);b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}})
 
 function restart(n){s=S[id]=fresh(n);update()}
@@ -94,7 +95,7 @@ function finish(win,msg){s.end=win?1:-1;s.msg=msg;if(id>=8)saveIdle(win);if(win)
 function jumpGoal(){return .59+.22*((s.n*7+1)%11)/10}
 function width(){return Math.max(.135,.26-s.n*.012)}
 function start(){if(games.has(id))return games.get(id).activate(s);if(id>=10)return superPower();if(s.end){if(s.end>0)restart(s.n+1);else $('#reset').click();return}
-if(id===8){woodMenu();return}
+if(id===8){if(s.boat)return;woodMenu();return}
 if(id===7||id===9){if(s.pick&&!s.pause)return;Siege.begin(s);return}
 if(id>=6){
  if(s.run){s.run=false;s.pause=true}
@@ -106,7 +107,7 @@ else if(id===5){let [x,w]=s.blocks.at(-1),left=Math.max(x,s.x),right=Math.min(x+
 else if(id===3&&s.history.length){s.vials=s.history.pop();s.chosen=-1;update()}
 else if(id!==0){s.hint=t+1.3;tone(330)}}
 function release(){if(!s.hold)return;s.hold=false;s.air=.001;s.dist=s.charge*.85;go.classList.remove('down');tone(540,.16)}
-go.onpointerdown=e=>{go.setPointerCapture(e.pointerId);if(id!==8)start()};go.onpointerup=release
+go.onpointerdown=e=>{Stories.touch();go.setPointerCapture(e.pointerId);if(id!==8)start()};go.onpointerup=release
 go.onpointercancel=cv.onpointercancel=()=>{s.hold=false;go.classList.remove('down')}
 go.oncontextmenu=cv.oncontextmenu=e=>e.preventDefault()
 go.onclick=e=>{if(id===8||(!e.detail&&id!==0))start()}
@@ -124,7 +125,7 @@ function linkedGame(){
  select(i);nav.querySelector('[data-game="'+i+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 $('#grid').onclick=()=>{
- PlayScreen.refresh()
+ PlayScreen.refresh();Stories.menu();Stories.touch()
  if(s.run&&!s.end&&!games.has(id))start()
  let box=$('#titles');box.replaceChildren()
  for(let a of nav.children){let i=+a.dataset.game,b=document.createElement('button');icon(b,badge(i),36);b.append(names[i]);b.classList.toggle('active',id===i);b.onclick=()=>{$('#library').close();a.click()};box.append(b)}
@@ -133,7 +134,7 @@ $('#grid').onclick=()=>{
 if(readIdle(8).lv?.[2]||readIdle(8).queue?.length){id=8;S[8]=fresh(readIdle(8).stage||1)}
 linkedGame();window.addEventListener('hashchange',linkedGame)
 function zone(x,y,w,h,fn){zones.push({x,y,w,h,fn})}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let [x,y]=Arcade.point(e)
+cv.onpointerdown=e=>{Stories.touch();cv.setPointerCapture(e.pointerId);let [x,y]=Arcade.point(e)
 if(games.has(id)){if(!Arcade.checkZone(x,y))games.get(id).down?.(s,e,x,y);return}
 if(s.end||id===0||id===5||s.pause)return start()
 if(id>=10&&y<shopTop()){s.drag=true;growthTouch(x,y);return}
@@ -144,10 +145,16 @@ zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
 function aim(x){s.target=Math.max(-.69,Math.min(.69,(x-W/2)/Math.min(W*.45,H*.73)))}
 cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id>=10&&s.drag){growthTouch(...Arcade.point(e),true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){aim(Arcade.point(e)[0])}}
 cv.onpointerup=e=>{if(games.has(id))return games.get(id).up?.(s,e,...Arcade.point(e));if(id===8)woodUp(e);s.drag=false;release()}
-cv.onlostpointercapture=e=>{if(games.has(id))return games.get(id).cancel?.(s,e);if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
-window.addEventListener('pagehide',()=>{if(games.has(id))Arcade.stop();else if(id>=10)saveGrowth();if(id===8)saveIdle()})
+cv.onlostpointercapture=e=>{if(games.has(id))return games.get(id).cancel?.(s,e);if(id===8&&s.boat)Harbor.up(s);if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
+function saveWoodsNow(){
+ const a=S[8]
+ if(!a)return
+ const active=s,i=id
+ try{s=a;id=8;saveIdle()}finally{s=active;id=i}
+}
+window.addEventListener('pagehide',()=>{saveWoodsNow();if(games.has(id))Arcade.stop();else if(id>=10)saveGrowth()})
 window.addEventListener('blur',()=>{if(games.has(id))Arcade.stop();if(id===8)stopWalk()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&games.has(id)){Arcade.stop();return}if(document.hidden&&id>=10)saveGrowth();if(document.hidden&&id>=6&&s.run&&!s.end)start()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveWoodsNow();if(document.hidden&&games.has(id)){Arcade.stop();return}if(document.hidden&&id>=10)saveGrowth();if(document.hidden&&id>=6&&s.run&&!s.end)start()})
 $('#cup').addEventListener('click',()=>{if(id>=6&&s.run&&!s.end&&!games.has(id))start()})
 function jump(dt){
 let a=.16*W,b=jumpGoal()*W,w=width()*W,left=.307*W
@@ -206,7 +213,16 @@ function stack(dt){let h=H*.061,y=H*.92
 if(!s.end){s.x+=dt*s.dir*(.42+s.blocks.length*.055+s.n*.035);if(s.x<0||s.x+s.w>1){s.dir*=-1;s.x=Math.max(0,Math.min(1-s.w,s.x))}}
 function block(x,w,i){box(x*W,y-h*i,Math.max(7,w*W),h+1,['#fc6f71','#ffc63d','#56e8b3','#9370ff'][i%4])}
 s.blocks.forEach(([x,w],i)=>block(x,w,i));block(s.x,s.w,s.blocks.length);label((s.blocks.length-1)+' / '+Math.min(10,4+s.n),W/2,H*.11,22)}
-function frame(now){let dt=Math.max(0,Math.min(.05,now/1000-t));if(id!==8&&S[8])backgroundMill(dt);if(Arcade.pauseOpen())dt=0;t=now/1000;zones=[];if(games.has(id)){Arcade.frame(dt);requestAnimationFrame(frame);return}if(id<6){c.drawImage(bg,-bleed.left,-bleed.top,bleed.w,bleed.h);if(id)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#17194336')}else if(id>=10)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,['#302033','#101235','#82b949'][id-10]);[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
+function frame(now){
+ let dt=Math.max(0,Math.min(.05,now/1000-t))
+ if(id!==8&&S[8]&&!document.hidden)backgroundMill(dt)
+ let paused=Arcade.pauseOpen()
+ t=now/1000
+ if(paused&&covered){requestAnimationFrame(frame);return}
+ covered=paused
+ if(paused)dt=0
+ zones=[];if(games.has(id)){Arcade.frame(dt);Stories.frame(dt);requestAnimationFrame(frame);return}if(id<6){c.drawImage(bg,-bleed.left,-bleed.top,bleed.w,bleed.h);if(id)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#17194336')}else if(id>=10)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,['#302033','#101235','#82b949'][id-10]);[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
 if(s.end||s.hint>t){let w=Math.min(284,W*.9);box((W-w)/2,H/2-39,w,78,'#25223fee','#afa0ff');label(s.end?s.msg:actions[id],W/2,H/2-10,18,s.end<0?'#ff90a4':'#ffdf65');label(s.end?'點畫面'+(s.end>0?'進下一關':'再試一次'):'直接點遊戲畫面',W/2,H/2+16,14)}
+Stories.frame(dt)
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame)

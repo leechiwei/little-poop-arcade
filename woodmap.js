@@ -9,9 +9,9 @@ const WoodMap=(()=>{
   last=key
   V.build(key,({disk,flat,block,face})=>{
    const seed=A.random(7140+a.sea*2817+a.area*19),biome=islands[a.area]
-   for(let i=0;i<1306;i++){
-    let x=seed()*86-43,y=seed()*77-38.5
-    if(Math.abs(x)<27.94&&Math.abs(y)<25.1)continue
+   for(let i=0;i<394;i++){
+    let x=seed()*55-27.5,y=seed()*50-25
+    if(Math.abs(x)<D.TX+1&&Math.abs(y)<D.TZ+1)continue
     flat(x,-.51,y,.21+seed()*1.22,.053+.067*seed(),i%4?'#55e3e1':'#b4f9ea')
    }
    const bx=D.TX+.38,by=D.TZ+.4
@@ -26,8 +26,8 @@ const WoodMap=(()=>{
     face(shade,1,...arr)
    }
    let patches=['#83d94b','#dfb353','#68cfaa','#aad66a','#b8dce9','#eba35a','#86cda3','#72a4ba','#83ba8b']
-   for(let i=0;i<2860;i++){
-    let x=(seed()-.5)*53.76,y=(seed()-.5)*47.8
+   for(let i=0;i<827;i++){
+    let x=(seed()-.5)*D.TX*1.98,y=(seed()-.5)*D.TZ*1.98
     let light=biome.type===1?'#ffe48a':biome.type===0?'#bcfa9d':'#96e3bc'
     if(i%7===0)disk(x,.009,y,.28+seed()*.67,patches[a.area],8)
     else{
@@ -40,10 +40,10 @@ const WoodMap=(()=>{
     if(i%23===0){disk(x,.018,y,.106,biome.type===1?'#ff9761':'#fef8f0',7);disk(x,.021,y,.036,'#ffc63a',5)}
    }
    const road=a.area===4?'#f3f3ee':'#ecbe78'
-   flat(0,.016,0,55.04,1.151,road)
+   flat(0,.016,0,2*D.TX+1.04,1.151,road)
    flat(0,.017,-1.2,1.71,2.51,road)
    disk(0,.018,0,.873,road,12)
-   for(let i=0;i<153;i++)flat(seed()*54-27,.02,seed()-.5,.059+seed()*.149,.065,'#d5aa6a')
+   for(let i=0;i<82;i++)flat((seed()*2-1)*D.TX,.02,seed()-.5,.059+seed()*.149,.065,'#d5aa6a')
    for(let o of a.outposts){
     flat(o.x,.017,o.y*.5,1.086,Math.abs(o.y),road)
     disk(o.x,.018,0,.569,road,9)
@@ -68,7 +68,7 @@ const WoodMap=(()=>{
     face('#fff5ce',1,[x-.254,.034,-1.47],[x+.254,.034,-1.47],[x,.034,-1.76])
    }
    for(let d of [-1,1])for(let i=0;i<26;i++){
-    let x=d*(25.93+i*.244)
+    let x=d*(D.TX-1.07+i*.244)
     flat(x,.029,0,.247,1.99,'#884427')
     flat(x,.033,0,.215,1.926,i%2?'#ffb864':'#d98b44')
     flat(x-.081,.036,0,.022,1.831,'#ffc580')
@@ -156,10 +156,10 @@ const WoodMap=(()=>{
  function addWorld(a,v,add){
   structures()
   for(let dir of [-1,1]){
-   if(dir<0&&a.area<1||dir>0&&a.area+1>=a.lands)add('woodGate',dir*27.46,0,.061)
-   for(let i=0;i<3;i++)add('woodBridge',dir*(27+i*2.08),0,.056)
+   if(dir<0&&a.area<1||dir>0&&a.area+1>=a.lands)add('woodGate',dir*(D.TX+.46),0,.061)
+   for(let i=0;i<3;i++)add('woodBridge',dir*(D.TX+i*2.08),0,.056)
   }
-  for(let spot of a.deco)if(Math.hypot(a.px-spot.x,a.py-spot.y)<18){
+  for(let spot of a.deco)if(Math.abs(a.px-spot.x)<10&&Math.abs(a.py-spot.y)<14){
    add(spot.i%3?'toadstool':'outcrop',spot.x,spot.y,.057,spot.i%2?1:.91,.414*spot.i,.28)
   }
   for(let p of a.outposts){
@@ -191,8 +191,8 @@ const WoodMap=(()=>{
    sign(p.x,p.y-.62,built?2.887:1.21,built?p.name:'分站 '+A.fmt(D.campFee(a,p.i))+' 金','#694623e9',()=>D.walk(a,p,.4))
   }
   for(let p of a.treasure)if(!a.reg.chests[p.i])sign(p.x,p.y,1.932,'寶箱','#9c611c',()=>D.walk(a,p,.48))
-  if(a.area>0)sign(-25.91,0,1.26,'西橋','#3b257c',()=>travel(a.area-1))
-  sign(25.91,0,1.26,a.area+1<a.lands?'東橋':'修橋開拓','#3b257c',()=>a.area+1<a.lands?travel(a.area+1):woodMenu('map'))
+  if(a.area>0)sign(1.09-D.TX,0,1.26,'西橋','#3b257c',()=>travel(a.area-1))
+  sign(D.TX-1.09,0,1.26,a.area+1<a.lands?'東橋':'修橋開拓','#3b257c',()=>a.area+1<a.lands?travel(a.area+1):woodMenu('map'))
   if(a.truck?.order==='pickup')sign(a.truck.x,a.truck.y,1.496,'來收貨了','#18645a',()=>{})
  }
  function overlay(a,v,top,bottom){

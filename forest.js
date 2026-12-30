@@ -11,10 +11,13 @@ function initWoods(a,d){
   burstCd:d.burstCd||0,rush:d.rush||0,touchables:[],near:null,nearPost:null,cash:0,gateShown:0})
  loadMill(a,d)
  Frontier.landscape(a)
- if(Frontier.stopAt(a,a.px,a.py)){a.px=a.cx=0;a.py=a.cy=1.35}
- a.hireWait=.4
+ // Keep all cargo and level data when moving a save from the wide islands.
+ const invalid=(x,y)=>Math.abs(x)>Frontier.TX||Math.abs(y)>Frontier.TZ||Frontier.stopAt(a,x,y)||a.trees.some(t=>t.hp&&(x-t.x)**2+(y-t.y)**2<.15)
+ if(invalid(a.px,a.py)){a.px=a.cx=0;a.py=a.cy=1.35}
+ for(let w of [...a.crew,a.truck].filter(Boolean))if(invalid(w.x,w.y)){w.x=0;w.y=-.21}
+ a.hireWait=.74
 }
-function stopWalk(){s.stick=null;s.dest=null;s.speed=0;s.plan='';s.roadTo=null}
+function stopWalk(){if(s.boat){s.boat.mouse=null;s.boat.goal=null}s.stick=null;s.dest=null;s.speed=0;s.plan='';s.roadTo=null}
 function travel(k){if(k>=0&&k<s.lands)Frontier.change(s,k)}
 function walkToMarket(){
  let target=s.boards?Frontier.home:Frontier.findClosest(s,{x:s.px,y:s.py})
@@ -25,12 +28,14 @@ function walkToMill(){
  Frontier.walk(s,Frontier.mill,.44)
 }
 function woodDown(e,x,y){
+ if(s.boat)return Harbor.down(s,e,x,y)
  if(s.stick)return
  if(Arcade.checkZone(x,y))return
  stopWalk()
  s.stick={id:e.pointerId,x,y,dx:0,dy:0,drag:false}
 }
 function woodMove(e){
+ if(s.boat)return Harbor.move(s,e)
  let j=s.stick
  if(!j||j.id!==e.pointerId)return
  let [x,y]=Arcade.point(e)
@@ -38,11 +43,13 @@ function woodMove(e){
  if(Math.hypot(j.dx,j.dy)>4)j.drag=true
 }
 function woodUp(e){
+ if(s.boat)return Harbor.up(s)
  let j=s.stick
  if(!j||j.id!==e.pointerId)return
  s.stick=null
  if(j.drag||!s.view)return
  let a=s.touchables.slice().reverse().find(o=>Math.hypot((j.x-o.u)/o.w,(j.y-o.v)/o.h)<1)
+ if(a?.pier)return woodMenu('voyage')
  if(a?.market)return walkToMarket()
  if(a?.mill)return walkToMill()
  if(a?.post)return Frontier.walk(s,a.post,.42)
@@ -70,7 +77,7 @@ function selling(w=s){
   if(!s.offscreen)update()
  }
  if(!s.offscreen&&(w===s||s.n>old))notice((w===s?'':w===s.truck?'貨車':'工人')+goods+'賣出 +'+Arcade.fmt(cash)+' 金'+(s.n>old?'　黃金斧！':''))
- saveIdle()
+ s.woodDirty=true
 }
 function unitValue(tree,hero){
  return logPrice()*(hero&&s.rush>0?2:1)*(tree?.rare?3:tree?.giant!=null?2:1)
@@ -94,7 +101,7 @@ function fell(a,num,w=s,special=false){
  Frontier.cut(s,a,num,w===s)
  Woodland.hit(a,w,num,special)
  if(!a.hp&&a.giant==null)a.back=9
- if(!special)saveIdle()
+ s.woodDirty=true
 }
 function regenWoods(a,dt){
  for(let tree of a.trees){
@@ -145,6 +152,11 @@ function woodTravel(dt){
  let ease=Math.min(1,dt*9)
  s.cx+=(x-s.cx)*ease;s.cy+=(y-.48-s.cy)*ease
 }
+function flushWoods(dt){
+ if((s.hireWait-=dt)>0)return
+ if(s.woodDirty||s.queue.length||s.crew.length||s.truck?.order)saveIdle()
+ s.hireWait=1.125
+}
 function forestTick(dt){
  let D=Frontier
  s.clock+=dt;s.wait-=dt;s.gateShown=Math.max(0,s.gateShown-dt)
@@ -175,6 +187,7 @@ function forestTick(dt){
  }
  let near=null,r=1.378
  for(let a of s.trees)if(a.hp){
+  if(Math.abs(x-a.x)>1.78||Math.abs(y-a.y)>1.78)continue
   let m=Math.hypot(x-a.x,y-a.y)-(a.giant!=null?.365:0)
   if(m<r){near=a;r=m}
  }
@@ -186,10 +199,8 @@ function forestTick(dt){
   fell(near,amount)
  }
  crewTick(dt)
- if((s.hireWait-=dt)<0){
-  if(s.speed>.01||s.queue.length||s.truck||s.crew.length)saveIdle()
-  s.hireWait=1.58
- }
+ if(s.speed>.01||s.spin)s.woodDirty=true
+ flushWoods(dt)
  s.fx=s.fx.filter(f=>(f.life-=dt)>0)
 }
 

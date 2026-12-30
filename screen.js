@@ -73,7 +73,7 @@ const PlayScreen=(()=>{
   const dock=id===8||id>=10
   const battle=id===6||id===7||id===9
   $('#reset').dataset.caption=id===8?'回營地':id===13?'回中心':'重玩'
-  go.hidden=!!(s.done&&id===13||s.end&&id!==13||battle&&s.run&&!s.pause||s.pick&&!s.pause||id===5&&s.blocks?.length>1)
+  go.hidden=!!(id===8&&s.boat||s.done&&id===13||s.end&&id!==13||battle&&s.run&&!s.pause||s.pick&&!s.pause||id===5&&s.blocks?.length>1)
   go.classList.toggle('corner',dock)
   go.classList.toggle('standby',battle)
   go.classList.toggle('minor',id===1||id===2||id===3||id===4)

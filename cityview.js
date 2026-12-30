@@ -334,7 +334,6 @@ const CityView=(()=>{
   return p
  }
  function init(){
-  assets()
   if(layer||soft)return
   layer=document.createElement('canvas')
   layer.className='city-render'
@@ -430,11 +429,28 @@ const CityView=(()=>{
   }
   return {add,finish(){render(a,ground,draw,background)}}
  }
+ // Reduce only the 3D buffer on a struggling device. The overlay stays sharp.
+ let avg=16,lastFrame=0,samples=0,quality=1
+ function scaleForWorld(){
+  let now=performance.now(),delta=now-lastFrame
+  lastFrame=now
+  if(delta>=4&&delta<175){
+   avg+=.065*(delta-avg)
+   if(++samples>=100){
+    samples=0
+    if(avg>35)quality=Math.max(.61,quality-.195)
+    else if(avg<17.6)quality=Math.min(1,quality+.195)
+   }
+  }
+  return Math.min(quality,Math.sqrt(1900000/(cv.width*cv.height)))
+ }
  function render(a,ground,list,background){
   init()
-  if(!ground){ground=terrain(a);list=visible(a)}
+  if(!ground){assets();ground=terrain(a);list=visible(a)}
   if(soft){software(a,ground,list);return}
-  if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
+  const scale=scaleForWorld(a)
+  let w=Math.round(cv.width*scale),h=Math.round(cv.height*scale)
+  if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h}
   c.clearRect(-bleed.left,-bleed.top,bleed.w,bleed.h)
   gl.viewport(0,0,layer.width,layer.height)
   gl.clearColor(...(background||[.087,.756,.85]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)

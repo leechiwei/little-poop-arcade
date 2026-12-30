@@ -54,7 +54,7 @@ function unloadMill(w){
   }
   if(w===s)notice('領取 '+w.logs+' 件'+woodGoods[w.job]+'，送往收購站')
  }
- saveIdle()
+ s.woodDirty=true
 }
 function processMill(dt){
  for(let i=Math.min(s.queue.length,s.mill)-1;i>=0;i--){
@@ -64,10 +64,12 @@ function processMill(dt){
    if(tail&&tail.job===(b.job||1)){tail.logs+=b.logs;tail.value+=b.value}
    else s.ready.push({logs:b.logs,value:b.value,job:b.job||1})
    s.crafts+=b.logs;s.queue.splice(i,1)
+   const item=['','planksMade','boxesMade','furnitureMade'][b.job||1]
+   s[item]+=b.logs
    if(!s.offscreen&&Math.hypot(s.px+2.86,s.py+1.2)<4){
     s.fx.push({x:-2.86,y:-1.43,num:b.logs+' '+woodGoods[b.job||1],life:.63})
    }
-   saveIdle()
+   s.woodDirty=true
   }
  }
 }
@@ -138,7 +140,7 @@ function truckTick(dt){
    notice('貨車載走 '+qty+' 件，繼續砍！')
    Impact.ring(s,van.x,van.y,.12,1.31,'#fff688',.29,3)
   }
-  saveIdle()
+  s.woodDirty=true
  }else if(van.order==='sell'&&Math.hypot(van.x,van.y+1.34)<.93)selling(van)
  else if(van.order==='mill'&&atMill(van.x,van.y))unloadMill(van)
  van.order=null;van.wait=.17
@@ -171,7 +173,7 @@ function crewTick(dt){
   }
   if(w.order==='depot'&&Math.hypot(w.x-w.target.x,w.y-w.target.y)<1.44){
    if(s.mill&&s.queue.length<s.mill*5){
-    millBatch(w.logs,w.value);w.logs=0;w.value=0;saveIdle()
+    millBatch(w.logs,w.value);w.logs=0;w.value=0;s.woodDirty=true
    }else selling(w)
   }
   w.order=null;w.wait=.169
@@ -186,7 +188,7 @@ function backgroundMill(dt){
  const active=s,activeId=id
  try{
   s=farm;id=8;s.offscreen=true
-  regenWoods(s,millClock);crewTick(millClock)
+  regenWoods(s,millClock);crewTick(millClock);flushWoods(millClock)
  }finally{
   farm.offscreen=false;s=active;id=activeId;millClock=0
  }
