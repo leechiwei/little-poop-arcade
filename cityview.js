@@ -567,6 +567,6 @@ const CityView=(()=>{
   if(model?.buffer&&gl&&!soft){gl.deleteBuffer(model.buffer);gl.deleteVertexArray(model.vao)}
   models.delete(key);stamps.delete(key)
  }
- return {forget,enter,exit,render,stage,project,pointer,build,models,cp,cy,sy,sp}
+ return {get reduced(){return soft||quality<.8},forget,enter,exit,render,stage,project,pointer,build,models,cp,cy,sy,sp}
 })()
 

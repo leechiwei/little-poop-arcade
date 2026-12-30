@@ -85,7 +85,7 @@ go.textContent=s.pick&&!s.pause?'選擇上方一項進化':id>=10?growthLabel():
 PlayScreen.arrange()
 $('#reset').setAttribute('aria-label',id===8?'停止砍伐，回到林地中央':id>=9?'重新開始本關，保留金幣和升級':'重玩本關')
 }
-function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9)CityView.exit();if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(Stories.start(i));Stories.enter(i);Arcade.enter(s);if(i===7||i===8||i===9)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
+function select(i){if(s){if(games.has(id))Arcade.exit(s);else if(id>=10)saveGrowth();if(id===7||id===8||id===9||id===12)CityView.exit();if(id===12){s.stick=null;s.goal=null}if(id===8){saveIdle();stopWalk();s.away=0}s.hold=false;s.drag=false;if(id!==i&&id>=6&&s.run&&!s.end){s.run=false;s.pause=true}}zones=[];id=i;resize();s=S[i]??=fresh(Stories.start(i));Stories.enter(i);Arcade.enter(s);if(i===7||i===8||i===9||i===12)CityView.enter();if(i===8&&s.away){notice('工人幫你賺了 '+s.away+' 金');s.until=t+2.5;s.away=0}[...nav.children].forEach((b,j)=>b.classList.toggle('active',+b.dataset.game===i));cv.setAttribute('aria-label',names[i]);update()}
 ;[...games.keys(),8,10,11,12,6,9,7,0,1,2,3,4,5].forEach(i=>{let name=names[i],b=document.createElement('button');icon(b,badge(i),48);b.dataset.game=i;b.append(name);nav.append(b);b.onclick=()=>{select(i);setGameLink(i);tone(490);b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}})
 
 function restart(n){s=S[id]=fresh(n);update()}
@@ -137,15 +137,15 @@ function zone(x,y,w,h,fn){zones.push({x,y,w,h,fn})}
 cv.onpointerdown=e=>{Stories.touch();cv.setPointerCapture(e.pointerId);let [x,y]=Arcade.point(e)
 if(games.has(id)){if(!Arcade.checkZone(x,y))games.get(id).down?.(s,e,x,y);return}
 if(s.end||id===0||id===5||s.pause)return start()
-if(id>=10&&y<shopTop()){s.drag=true;growthTouch(x,y);return}
+if(id>=10&&y<shopTop()){if(Arcade.checkZone(x,y))return;if(id===12)return Harvest.down(s,e,x,y);s.drag=true;growthTouch(x,y);return}
 if(id===7||id===9)return BattleView.touch(s,x,y)
 if(id===8){woodDown(e,x,y);return}
 if(id===6){if(!s.run)start();s.drag=true;aim(x);return}
 zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
 function aim(x){s.target=Math.max(-.69,Math.min(.69,(x-W/2)/Math.min(W*.45,H*.73)))}
-cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id>=10&&s.drag){growthTouch(...Arcade.point(e),true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){aim(Arcade.point(e)[0])}}
-cv.onpointerup=e=>{if(games.has(id))return games.get(id).up?.(s,e,...Arcade.point(e));if(id===8)woodUp(e);s.drag=false;release()}
-cv.onlostpointercapture=e=>{if(games.has(id))return games.get(id).cancel?.(s,e);if(id===8&&s.boat)Harbor.up(s);if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
+cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id===12)return Harvest.move(s,e);if(id>=10&&s.drag){growthTouch(...Arcade.point(e),true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){aim(Arcade.point(e)[0])}}
+cv.onpointerup=e=>{if(games.has(id))return games.get(id).up?.(s,e,...Arcade.point(e));if(id===8)woodUp(e);if(id===12)Harvest.up(s);s.drag=false;release()}
+cv.onlostpointercapture=e=>{if(games.has(id))return games.get(id).cancel?.(s,e);if(id===8&&s.boat)Harbor.up(s);if(id===12)Harvest.up(s);if(id===8&&s.stick?.id===e.pointerId)s.stick=null;s.drag=false}
 function saveWoodsNow(){
  const a=S[8]
  if(!a)return
@@ -221,7 +221,7 @@ function frame(now){
  if(paused&&covered){requestAnimationFrame(frame);return}
  covered=paused
  if(paused)dt=0
- zones=[];if(games.has(id)){Arcade.frame(dt);Stories.frame(dt);requestAnimationFrame(frame);return}if(id<6){c.drawImage(bg,-bleed.left,-bleed.top,bleed.w,bleed.h);if(id)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#17194336')}else if(id>=10)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,['#302033','#101235','#82b949'][id-10]);[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
+ zones=[];if(games.has(id)){Arcade.frame(dt);Stories.frame(dt);requestAnimationFrame(frame);return}if(id<6){c.drawImage(bg,-bleed.left,-bleed.top,bleed.w,bleed.h);if(id)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,'#17194336')}else if(id===10||id===11)rect(-bleed.left,-bleed.top,bleed.w,bleed.h,id===10?'#302033':'#101235');[jump,pins,tower,water,gate,stack,shoot,defend,forest,fort,growth,growth,growth][id](dt);if(s.pause&&!s.end){box(W/2-80,H/2-24,160,48);label("點一下繼續",W/2,H/2)}
 if(s.end||s.hint>t){let w=Math.min(284,W*.9);box((W-w)/2,H/2-39,w,78,'#25223fee','#afa0ff');label(s.end?s.msg:actions[id],W/2,H/2-10,18,s.end<0?'#ff90a4':'#ffdf65');label(s.end?'點畫面'+(s.end>0?'進下一關':'再試一次'):'直接點遊戲畫面',W/2,H/2+16,14)}
 Stories.frame(dt)
 requestAnimationFrame(frame)}
