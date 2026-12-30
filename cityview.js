@@ -396,7 +396,7 @@ const CityView=(()=>{
    let [u,v]=project(a,o.x,o.z),e=a.zoom*o.size*1.33
    if(v+e<-bleed.top||v-e-model.high*a.zoom*o.scale>H+bleed.bottom||u+e<-bleed.left||u-e>W+bleed.right)continue
    let x=o.x,z=o.z,y=.065,scale=o.scale,turn=o.turn,tilt=0,ang=0,f=1
-   if(o.seal){
+   if(o.seal&&!o.trip){
     y+=.37+.19*Math.sin(o.key+a.clock*2.5)
     turn=.81*Math.sin(a.clock*2)
    }else if(o.type==='coin'){

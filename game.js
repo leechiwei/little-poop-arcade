@@ -69,6 +69,7 @@ if(window.ResizeObserver){
  watch.observe(cv);watch.observe($('#safe'))
 }
 PlayScreen.install()
+ArcadeShare.install()
 function cliff(x,y,w){
 rect(x,y,w,H,'#302043');for(let i=0;i<w-5;i+=12)for(let j=16;j<H-y;j+=12)rect(x+i+3,y+j,Math.min(w-i-5,12),12,['#844238','#a35139','#663646','#93473e'][Math.abs(Math.floor(Math.sin(i*88+j)*35))%4])
 for(let i=3;i<w-7;i+=9){rect(x+i,y+9,9,10+i%7,'#4d302c');rect(x+i,y+5,9,8+i%7,'#318740');rect(x+i,y+3,9,6+i%5,'#82da36');if(i%5===0)rect(x+i,y-5,3,6,'#75d539')}
@@ -160,7 +161,7 @@ if(s.end||id===0||id===5||s.pause)return start()
 if(id>=10&&y<shopTop()){if(Arcade.checkZone(x,y))return;if(id===12)return Harvest.down(s,e,x,y);s.drag=true;growthTouch(x,y);return}
 if(id===7||id===9)return BattleView.touch(s,x,y)
 if(id===8){woodDown(e,x,y);return}
-if(id===6){if(!s.run)start();s.drag=true;aim(x);return}
+if(id===6){if(s.run&&Arcade.checkZone(x,y))return;if(!s.run)start();s.drag=true;aim(x);return}
 zones.find(a=>x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h)?.fn()}
 function aim(x){s.target=Math.max(-.69,Math.min(.69,(x-W/2)/Math.min(W*.45,H*.73)))}
 cv.onpointermove=e=>{if(games.has(id))return games.get(id).move?.(s,e,...Arcade.point(e));if(id===12)return Harvest.move(s,e);if(id>=10&&s.drag){growthTouch(...Arcade.point(e),true);return}if(id===8)return woodMove(e);if(id===6&&s.drag&&s.run&&!s.end){aim(Arcade.point(e)[0])}}
