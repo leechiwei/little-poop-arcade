@@ -82,7 +82,7 @@ const PlayScreen=(()=>{
    go.style.height=Math.round(height*1.14-9)+'px'
    if(id===8)go.textContent='升級開拓'
   }else go.style.height=''
-  if(id===0&&!s.end){go.textContent='按住跳躍';go.style.bottom='calc(55px + var(--safe-bottom))'}
+  if(id===0&&!s.end){go.textContent='按住蓄力，放開跳';go.style.bottom='calc(55px + var(--safe-bottom))'}
   else go.style.bottom=''
   if(id===4&&!s.end)go.hidden=true
   if(id===2&&!s.end)go.hidden=true

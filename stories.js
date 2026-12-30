@@ -3,7 +3,7 @@ const Stories=(()=>{
  const A=Arcade
  // Title, endpoint, unit, short chapters. A story is never gated by a timer.
  const plots=[
-  ['末班雲朵列車',54,'跳',[
+  ['末班雲朵列車',32,'站',[
     ['車門要關了','小白的車票飛了！沿著金幣跳過山谷。'],
     ['缺一角的票','票上印著「一人一貓」，還有人在等我？'],
     ['風吹來的紙條','「我在終點幫你留了個窗邊位。」'],
@@ -12,9 +12,9 @@ const Stories=(()=>{
   ]],
   ['把貓從地牢救出來',32,'間',[
     ['下面有貓！','小白踩進寶庫，頭頂的岩漿開始冒泡。'],
-    ['被鎖住的水槽','看準水往哪裡流，金幣可不能先掉下去。'],
-    ['第三道門','每座密室都藏著一把鑰匙，出口在哪？'],
-    ['最後一把鑰匙','門外有人叫小白的名字。別拔錯了！'],
+    ['被鎖住的水槽','小白聽見水聲。先滅火，再拿金幣！'],
+    ['第三道門','怪物也來了！上面的石頭剛好能壓住牠。'],
+    ['紙箱的聲音','門外有人叫小白的名字。別拔錯了！'],
     ['賠本的寶庫','小白叼回唯一的寶物，牠最愛的破紙箱。']
   ]],
   ['勇者被偷走的等級',36,'層',[
@@ -33,7 +33,7 @@ const Stories=(()=>{
   ]],
   ['失散的遊行隊伍',36,'站',[
     ['只有四個人？','嘉年華快開場了，選對門找回遊行隊。'],
-    ['弄丟的鼓手','前面有人打拍子！湊足人數就能讓他加入。'],
+    ['弄丟的鼓手','前面有人打拍子！帶隊走進星星門，找回鼓手。'],
     ['路線被改了','有人把路牌翻面。先看看後面的門再決定。'],
     ['廣場的燈亮了','主持人正在倒數，還有幾隊卡在橋上。'],
     ['全城大遊行','壓軸花車上擠滿小貓。牠們才是今天的主角！']
@@ -56,7 +56,7 @@ const Stories=(()=>{
     ['早餐危機','史萊姆聞到魚味了！守住城裡最後一箱罐頭。'],
     ['雪貓的冰箱','牠們衝得更快了，雪貓能凍住一整群。'],
     ['腳印通往廚房','偷魚賊在城堡裡？守衛發現一條小尾巴。'],
-    ['城門前的大家伙','把黑貓部署在彎道，攔住最後的巨怪。'],
+    ['城門前的大傢伙','把黑貓部署在彎道，攔住最後的巨怪。'],
     ['多擺一副碗筷','原來巨怪想替幼崽討早餐。貓城今天多了一桌客人。']
   ]],
   ['燈塔上的小橘',6,'章',Harbor.chapters],
@@ -99,15 +99,16 @@ const Stories=(()=>{
 
 
  const guides=[
-  '按住蓄力，看到合適的力道就放手，落在旗子旁。','先看插銷連到哪一格。讓水遇到岩漿再把金幣送下去。',
-  '挑戰比自己弱的怪。贏了會吸收牠的戰力，打通整座塔。','點一瓶，再點空瓶或頂端同色的瓶子。每種顏色各裝滿一瓶。',
-  '每排挑一扇門，算好最後能不能達到目標人數。','點一下放下方塊，超出底座的部分會被切掉。',
+  '按住蓄力，游標進入綠色區域時放手。失足可以從原地再試。','放水滅岩漿，用石頭壓住怪物。安全後再放金幣，拉開底門交給小白。',
+  '先打每座塔最底層。打贏弱怪吸收戰力，寶劍能讓戰力翻倍，鑰匙能開鎖。','點一瓶，再點空瓶或頂端同色的瓶子。每種顏色各裝滿一瓶。',
+  '每排挑一扇門，湊夠遊行人數。第 6 站起還要找有星星的門救鼓手。','點一下放下方塊。歪掉的部分會切掉，連續三次對準就能補寬。',
   '左右滑動瞄準，射橘門升倍率。打掉武器箱、招募同伴，撐過三波屍群。','點下方貓咪再點空地蓋塔。再次點塔能升級，怪物聚集時放大招。',
   '滑動跑步，點樹自動砍。點上方任務查看修船進度，靠近店鋪會自動賣。','怪物從四周來襲。金幣可升級砲塔，近身時放震波。',
   '拖曳瞄準，炸藥能炸開附近礦石，擊破無線電立刻充能。','點擊瞄準，閃電磚能橫掃一排，分裂磚多 3 顆球。護盾會擋住穿透彈。',
   '滑動割草車，找花束放大刀盤、收草捆縮短充能。可以買收割機幫忙。','滑動黑洞，從硬幣開始吞。吞下地標就完成一城，掃街是額外挑戰。'
  ]
  let live=-1,shown=-1,banner=null,upTo={},ending={}
+ const visited=new Set()
  const gallery=A.read('episodes')
  upTo=gallery.upTo||{}
  ending=gallery.ending||{}
@@ -225,7 +226,7 @@ const Stories=(()=>{
   let [title,str]=p.scenes[p.index]
   add('h3',title);add('p',str,'storyWords')
   if(!p.end){
-   let goal=id===8?s.mission?.text:id===13?'吞下'+s.landmark+'，完成第 '+s.n+' 座城':'通過第 '+s.n+' '+p.unit
+   let goal=id===8?s.mission?.text:id===13?'吞下'+s.landmark+'，完成第 '+s.n+' 座城':id===9?'守住第 '+s.n+' 夜':'通過第 '+s.n+' 關'
    add('p',goal||'開船接回四隻貓','storyTask')
    add('small',guides[id])
   }
@@ -263,8 +264,10 @@ const Stories=(()=>{
     }
    }else if(!(s.end||s.done||s.boat)){
     shown=idx
-    if(idx>already||already<0){
-     upTo[id]=idx;store();show(id,idx)
+    if(idx>already||!visited.has(id)){
+     visited.add(id)
+     if(idx>already){upTo[id]=idx;store()}
+     show(id,idx)
     }
    }
   }
@@ -276,7 +279,7 @@ const Stories=(()=>{
   const part=plots[id][3].length-1
   const w=Math.min(348,W-16),h=H<397?50:64,x=W*.5-w*.5
   let k=Math.min(1,b.time*6,(b.ttl-b.time)*3)
-  let y=H<397?H-h-62:id===6?63:id===7||id===9?H*.172:id<6?Math.max(38,H*.089):H*.69
+  let y=H<397?H-h-62:id===6?63:id===7||id===9?H*.172:id<6?42:H*.69
   const body=w-68
   c.save();c.globalAlpha=A.clamp(k,0,1)
   c.translate(0,(1-k)*9)
@@ -296,9 +299,29 @@ const Stories=(()=>{
   }else A.text(words,x+54,y+(h<51?33:39),size,'white','left')
   c.restore()
  }
- function touch(){
-  if(banner&&banner.time>.3)banner.ttl=Math.min(banner.ttl,banner.time+.23)
+ function result(a){
+  if(!a.end)return
+  let p=range(id),win=a.end>0
+  let w=Math.min(W-25,330),h=H<350?117:139,x=(W-w)/2,y=H*.49-h*.5
+  let col=win?'#86f8ca':'#ff92a2',k=win?Math.min(1,p.n/p.total):Math.min(1,(a.n-1)/p.total)
+  const caption=p.end?'自由挑戰　·　第 '+a.n+' 關':p.title+'　'+p.str
+  rounded(x,y+5,w,h,'#1011279c',15)
+  rounded(x,y,w,h,'#151835f7',15)
+  rounded(x+12,y+10,33,33,'#373056',10)
+  sprite(c,win?7:badge(id),x+29,y+39,1.75)
+  A.text(caption,x+50,y+23,Math.min(13,(w-59)/caption.length),col,'left')
+  rounded(x+51,y+36,w-65,4,'#424562',2)
+  if(k)rounded(x+51,y+36,(w-65)*k,4,col,2)
+  const text=a.msg
+  c.font='900 18px system-ui'
+  let size=18*Math.min(1,(w-19)/c.measureText(text).width)
+  A.text(text,W*.5,y+h*.503,size,win?'#fff2b2':'white')
+  rounded(x+13,y+h-42,w-26,32,win?'#fee171':'#6a50cc',10)
+  A.text(win?'點一下，繼續前進  ›':'點一下，再試一次',W*.5,y+h-26,14,win?'#362348':'white')
  }
- return {enter,frame,menu,touch,score,chapter,range,start,plots}
+ function touch(){
+  if(banner)banner.ttl=Math.min(banner.ttl,banner.time+.23)
+ }
+ return {enter,frame,menu,touch,score,chapter,range,start,plots,result}
 })()
 

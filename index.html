@@ -4,14 +4,10 @@ body{overscroll-behavior-y:none;margin:0;background:#101025;color:#faf9ff;font: 
 h1,h2{margin:0;margin-right:auto;font-weight:1000}h1{font-size:27px;letter-spacing:1px;text-shadow:0 3px #57468c}b{color:#60ffce;font:1000 26px monospace;letter-spacing:-1px}button{font:inherit;color:inherit;background:#292843;border:2px solid #48466b;border-radius:13px;box-shadow:0 4px #08081b,inset 0 -4px #1c1b35;cursor:pointer;display:grid;place-items:center;min-height:46px;min-width:48px;padding:0 10px 3px}
 button:hover{filter:brightness(1.12)}button:active,.down{transform:translateY(3px);box-shadow:inset 0 3px #13112740}
 canvas{image-rendering:pixelated;display:block}
-article{display:flex;align-items:center;gap:12px}header{margin-bottom:clamp(18px,3vh,34px)}
-h1,h2{margin:0;margin-right:auto;font-weight:1000}h1{font-size:27px;letter-spacing:1px;text-shadow:0 3px #57468c}b{color:#60ffce;font:1000 26px monospace;letter-spacing:-1px}button{font:inherit;color:inherit;background:#292843;border:2px solid #48466b;border-radius:13px;box-shadow:0 4px #08081b,inset 0 -4px #1c1b35;cursor:pointer;display:grid;place-items:center;min-height:46px;min-width:48px;padding:0 10px 3px}
-button:hover{filter:brightness(1.12)}button:active,.down{transform:translateY(3px);box-shadow:inset 0 3px #13112740}
-canvas{image-rendering:pixelated;display:block}
 article{margin:0 0 14px;gap:10px}h2{font-size:22px}#tag{font:900 15px monospace;background:#64f5ce;color:#10122b;padding:4px 8px;border-radius:6px}#best{color:#feda65;font-size:15px;display:flex;align-items:center;gap:7px}
 .active{background:#1b4147;color:#6dffda;border-color:#59f5c8;box-shadow:inset 0 -4px #176361,0 4px #08081b}
 dialog{background:#24213e;color:white;border:2px solid #8173bb;border-radius:18px;width:min(92%,400px)}dialog::backdrop{background:#090821bc}dialog p{display:flex;align-items:center;gap:10px}strong{margin-left:auto;color:#ffd45c}
-#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}svg{width:24px;height:24px}
+svg{width:24px;height:24px}
 #camp{padding:18px;width:min(94%,430px);max-height:90svh}
 #camp p{font-size:15px;color:#ffd575;margin:10px 0}
 #camp h3{font-size:16px;margin:14px 0 6px;color:#83ffe0}
@@ -66,7 +62,7 @@ img{display:block;image-rendering:pixelated}
  #screen,.city-render{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;image-rendering:auto;border:0;border-radius:0}
  #screen{z-index:1;cursor:crosshair}
  .city-render{pointer-events:none;z-index:0}
- [hidden],.city-render[hidden],nav,#stars{display:none!important}
+ [hidden],.city-render[hidden]{display:none!important}
  #grid{position:absolute;top:calc(3px + var(--safe-top));left:calc(4px + var(--safe-l));z-index:3;min-width:0;min-height:0;width:37px;height:35px;border:1px solid #8ab1d170;background:#172440c9;padding:0;border-radius:10px;box-shadow:0 2px 0 #06091a40}
  #grid svg{width:21px;height:21px}
  #grid::after{content:'';position:absolute;inset:-4px}
@@ -126,8 +122,15 @@ img{display:block;image-rendering:pixelated}
 #serial h4{margin:14px 0 4px;font-size:14px}
 #serial small{line-height:1.65;font-size:14px}
 @media(max-height:465px)and (orientation:landscape){#serial{width:min(92%,600px)}#serial .postcard{float:right;width:42%;margin:0 0 5px 16px}}
+
+ #titles button{position:relative}
+ #titles .trail{position:absolute;bottom:5px;left:10%;width:80%;overflow:hidden;height:3px;border-radius:2px;background:#13152d}
+ .trail>span{display:block;height:100%;background:#71e5ca}
+ #titles .cleared .trail>span{background:#ffdc54}
+ #titles .cleared:after{content:'★';position:absolute;top:3px;right:6px;color:#ffdc54;font-size:15px}
+ #grid{min-width:39px;min-height:37px}
 </style>
-<canvas id="stars"></canvas><main><div class="frame"><div id="safe" aria-hidden="true"></div><canvas id="screen"></canvas></div><button id="grid" aria-label="全部遊戲" aria-haspopup="dialog" title="換遊戲與設定"><svg viewBox="0 0 24 24" fill="#82ffdc"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg></button><button id="go"></button><nav></nav></main>
+<main><div class="frame"><div id="safe" aria-hidden="true"></div><canvas id="screen"></canvas></div><button id="grid" aria-label="全部遊戲" aria-haspopup="dialog" title="換遊戲與設定"><svg viewBox="0 0 24 24" fill="#82ffdc"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg></button><button id="go"></button></main>
 <dialog><div class="row"><h2>最佳紀錄</h2><button onclick="this.closest('dialog').close()">✕</button></div><div id="scores"></div></dialog><dialog id="library"><div class="row"><span id="logo"></span><h2>全部遊戲</h2><button aria-label="關閉" onclick="this.closest('dialog').close()">✕</button></div><article><span id="tag"></span><h2 id="title"></h2><span id="best"></span></article><button id="storyNow" aria-haspopup="dialog"></button><div id="controls"><button id="sound" aria-label="音效" aria-haspopup="dialog"></button><button id="cup" aria-label="最佳紀錄"></button><button id="reset" aria-label="重玩本關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 4v7h7M4 11a8 8 0 1 1 2 7"/></svg></button><button id="fit" aria-label="放大遊戲" title="放大遊戲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M16 21h5v-5"/><path d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"/></svg></button></div><small id="fsNote"></small><div id="titles"></div></dialog><dialog id="serial" class="shop" aria-labelledby="serialTitle"><div class="row"><h2 id="serialTitle">故事</h2><button aria-label="關閉故事" onclick="this.closest('dialog').close()">✕</button></div><div id="storyBody"></div></dialog><dialog id="soundPrefs" aria-labelledby="soundTitle">
  <div class="row"><h2 id="soundTitle">遊戲音效</h2><button aria-label="關閉音效設定" onclick="this.closest('dialog').close()">✕</button></div>
  <div id="nowAudio" role="status"></div>
@@ -137,5 +140,5 @@ img{display:block;image-rendering:pixelated}
  <label id="level">音量 <input type="range" aria-label="遊戲音量" min="5" max="100" step="5" value="70"></label>
  <button id="mediaMode" hidden>手機播放模式</button>
  <small id="soundHelp"></small>
- </dialog><dialog class="shop" id="observatory" aria-labelledby="cityTitle"><div class="row"><h2 id="cityTitle">星幣升級</h2><button aria-label="繼續吞城" onclick="this.closest('dialog').close()">✕</button></div><div id="cityOffers"></div></dialog><dialog id="camp" class="shop"><div class="row"><h2>升級與開拓</h2><button aria-label="回到林場" onclick="this.closest('dialog').close()">✕</button></div><div id="goods"></div></dialog><script src="extras.js?v=mow15"></script><script src="cityview.js?v=mow15"></script><script src="speaker.js?v=mow15"></script><script src="impact.js?v=mow15"></script><script src="skyline.js?v=mow15"></script><script src="hole.js?v=mow15"></script><script src="harvest.js?v=mow15"></script><script src="growth.js?v=mow15"></script><script src="frontier.js?v=mow15"></script><script src="forestmenu.js?v=mow15"></script><script src="mill.js?v=mow15"></script><script src="forest.js?v=mow15"></script><script src="harbor.js?v=mow15"></script><script src="woodmap.js?v=mow15"></script><script src="woodland.js?v=mow15"></script><script src="idle.js?v=mow15"></script><script src="runner.js?v=mow15"></script><script src="siege.js?v=mow15"></script><script src="battleviz.js?v=mow15"></script><script src="screen.js?v=mow15"></script><script src="stories.js?v=mow15"></script><script src="game.js?v=mow15"></script></html>
+ </dialog><dialog class="shop" id="observatory" aria-labelledby="cityTitle"><div class="row"><h2 id="cityTitle">星幣升級</h2><button aria-label="繼續吞城" onclick="this.closest('dialog').close()">✕</button></div><div id="cityOffers"></div></dialog><dialog id="camp" class="shop"><div class="row"><h2>升級與開拓</h2><button aria-label="回到林場" onclick="this.closest('dialog').close()">✕</button></div><div id="goods"></div></dialog><script src="extras.js?v=stories16"></script><script src="cityview.js?v=stories16"></script><script src="speaker.js?v=stories16"></script><script src="impact.js?v=stories16"></script><script src="skyline.js?v=stories16"></script><script src="hole.js?v=stories16"></script><script src="harvest.js?v=stories16"></script><script src="growth.js?v=stories16"></script><script src="frontier.js?v=stories16"></script><script src="forestmenu.js?v=stories16"></script><script src="mill.js?v=stories16"></script><script src="forest.js?v=stories16"></script><script src="harbor.js?v=stories16"></script><script src="woodmap.js?v=stories16"></script><script src="woodland.js?v=stories16"></script><script src="idle.js?v=stories16"></script><script src="runner.js?v=stories16"></script><script src="siege.js?v=stories16"></script><script src="battleviz.js?v=stories16"></script><script src="screen.js?v=stories16"></script><script src="stories.js?v=stories16"></script><script src="classics.js?v=stories16"></script><script src="game.js?v=stories16"></script></html>
 
